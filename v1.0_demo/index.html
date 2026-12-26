@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>新人冒险录 · RPG 自我介绍 Demo</title>
+  <style>
+    :root {
+      --ink: #07131d;
+      --night: #0b2030;
+      --night-soft: #123246;
+      --paper: #f1e3bd;
+      --paper-deep: #d8c58f;
+      --gold: #f3c75f;
+      --gold-light: #ffe8a3;
+      --cyan: #7ad8cb;
+      --white: #f5f1df;
+      --muted: #9bb0b5;
+      --danger: #d78b70;
+      --pixel: 4px;
+      --ui-font: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --mono-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #03090f;
+    }
+
+    body {
+      color: var(--white);
+      font-family: var(--ui-font);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button { font: inherit; }
+    button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+
+    #stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1600px;
+      height: 900px;
+      overflow: hidden;
+      transform: translate(-50%, -50%) scale(1);
+      transform-origin: center;
+      background:
+        radial-gradient(circle at 72% 30%, rgba(47, 110, 117, .22), transparent 34%),
+        linear-gradient(145deg, #0c2533 0%, var(--ink) 62%, #061019 100%);
+      box-shadow: 0 0 0 2px #274351, 0 30px 100px #000;
+      isolation: isolate;
+    }
+
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .24;
+      background-image:
+        linear-gradient(rgba(122, 216, 203, .1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 216, 203, .1) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, #000, transparent 85%);
+    }
+
+    #stage::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      z-index: 50;
+      border: 1px solid rgba(122, 216, 203, .13);
+      pointer-events: none;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(255, 232, 163, .8) 0 1px, transparent 2px),
+        radial-gradient(circle, rgba(122, 216, 203, .55) 0 1px, transparent 2px);
+      background-position: 20px 30px, 90px 110px;
+      background-size: 173px 149px, 211px 197px;
+      opacity: .45;
+    }
+
+    .hud {
+      position: absolute;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(122, 216, 203, .16);
+      background: linear-gradient(to bottom, rgba(4, 14, 22, .7), transparent);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: .12em;
+      font: 700 15px/1 var(--mono-font);
+      color: var(--cyan);
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      background: var(--gold);
+      clip-path: polygon(25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%, 0 25%, 12% 25%, 12% 12%, 25% 12%);
+      box-shadow: inset 0 0 0 7px var(--ink);
+    }
+
+    .hud-brand small {
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: .08em;
+    }
+
+    .hud-actions { display: flex; gap: 10px; }
+
+    .icon-button {
+      height: 38px;
+      padding: 0 14px;
+      border: 1px solid #36515c;
+      border-radius: 0;
+      color: #c5d5d5;
+      background: rgba(7, 19, 29, .65);
+      font: 12px/1 var(--mono-font);
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: color .18s, border-color .18s, background .18s;
+    }
+
+    .icon-button:hover {
+      color: var(--gold-light);
+      border-color: var(--gold);
+      background: #112a38;
+    }
+
+    .icon-button:focus-visible,
+    .rpg-button:focus-visible,
+    .character-card:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 5px;
+    }
+
+    .hud-footer {
+      position: absolute;
+      z-index: 30;
+      left: 40px;
+      right: 40px;
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #6f8991;
+      font: 12px/1 var(--mono-font);
+      letter-spacing: .08em;
+      pointer-events: none;
+    }
+
+    .key-hint { display: flex; align-items: center; gap: 8px; }
+    .key {
+      padding: 5px 8px;
+      border: 1px solid #38515b;
+      color: #a9bec1;
+      background: #0a1c27;
+      box-shadow: 0 2px 0 #02070b;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      padding: 104px 78px 66px;
+    }
+
+    .scene.is-active { display: block; animation: scene-in .45s steps(8) both; }
+
+    @keyframes scene-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+      color: var(--gold);
+      font: 700 14px/1 var(--mono-font);
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 4px;
+      background: var(--gold);
+      box-shadow: 8px 4px 0 -1px rgba(243, 199, 95, .35);
+    }
+
+    .scene-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 26px;
+    }
+
+    .scene-heading h2 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.15;
+      letter-spacing: .04em;
+    }
+
+    .scene-heading p:not(.eyebrow) {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .chapter-no {
+      color: #52717c;
+      font: 64px/.8 var(--mono-font);
+      letter-spacing: -.08em;
+    }
+
+    .rpg-button {
+      position: relative;
+      min-width: 230px;
+      min-height: 58px;
+      padding: 15px 26px;
+      border: 0;
+      border-radius: 0;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, 100% 4px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+      color: var(--ink);
+      background: var(--gold);
+      box-shadow: inset 0 -6px 0 rgba(113, 72, 20, .25), inset 0 0 0 3px var(--gold-light);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: .06em;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+
+    .rpg-button::after {
+      content: "›";
+      display: inline-block;
+      margin-left: 22px;
+      font: 28px/0 var(--mono-font);
+      vertical-align: -2px;
+      transition: transform .15s;
+    }
+
+    .rpg-button:hover { transform: translateY(-3px); filter: brightness(1.08); }
+    .rpg-button:hover::after { transform: translateX(5px); }
+    .rpg-button:active { transform: translateY(2px); }
+    .rpg-button:disabled { opacity: .35; cursor: default; transform: none; filter: grayscale(1); }
+
+    .rpg-button.secondary {
+      color: var(--paper);
+      background: #173342;
+      box-shadow: inset 0 0 0 2px #54717a;
+    }
+
+    /* S0 · 开场海报 */
+    #scene-intro { padding: 116px 84px 70px; }
+    .intro-layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: .88fr 1.12fr;
+      align-items: center;
+      gap: 54px;
+    }
+
+    .intro-copy { position: relative; z-index: 2; padding-bottom: 18px; }
+    .intro-logo {
+      margin: 0 0 22px;
+      color: var(--cyan);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .32em;
+    }
+
+    .intro-copy h1 {
+      margin: 0;
+      max-width: 620px;
+      color: var(--white);
+      font-size: 76px;
+      line-height: 1.16;
+      letter-spacing: -.03em;
+      text-shadow: 5px 5px 0 #07131d;
+    }
+
+    .intro-copy h1 span {
+      display: block;
+      color: var(--gold);
+      font-size: 88px;
+    }
+
+    .intro-subtitle {
+      margin: 28px 0 38px;
+      color: #b7c8c7;
+      font-size: 22px;
+      line-height: 1.8;
+      letter-spacing: .08em;
+    }
+
+    .intro-meta {
+      display: flex;
+      gap: 30px;
+      margin-top: 28px;
+      color: #6e8991;
+      font: 12px/1.6 var(--mono-font);
+      letter-spacing: .08em;
+    }
+
+    .intro-visual {
+      position: relative;
+      height: 620px;
+      filter: drop-shadow(0 28px 35px rgba(0, 0, 0, .28));
+      animation: visual-enter .8s steps(10) both;
+    }
+
+    @keyframes visual-enter {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .intro-map {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .map-label {
+      position: absolute;
+      padding: 9px 13px;
+      border: 1px solid #45606a;
+      color: #b9cece;
+      background: rgba(6, 20, 29, .9);
+      font: 12px/1 var(--mono-font);
+      letter-spacing: .1em;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, .25);
+    }
+
+    .map-label.origin { left: 8%; bottom: 12%; }
+    .map-label.destination { right: 3%; top: 9%; color: var(--gold-light); border-color: #8d7540; }
+
+    /* S1 · 盲选卡牌 */
+    .selection-status {
+      min-width: 210px;
+      padding: 13px 18px;
+      border-left: 3px solid var(--gold);
+      color: var(--paper);
+      background: rgba(18, 50, 70, .5);
+      font: 14px/1.5 var(--mono-font);
+      text-align: right;
+    }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 38px;
+      width: 1120px;
+      margin: 0 auto;
+      perspective: 1400px;
+    }
+
+    .character-card {
+      position: relative;
+      height: 454px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      perspective: 1200px;
+    }
+
+    .character-card:disabled { cursor: default; }
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      display: block;
+      transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.2, .75, .25, 1);
+    }
+
+    .character-card.is-flipped .card-inner { transform: rotateY(180deg); }
+    .character-card:not(.is-flipped):not(:disabled):hover .card-inner { transform: translateY(-10px) rotateZ(-1deg); }
+    .character-card.is-flipped:not(:disabled):hover .card-inner { transform: rotateY(180deg) translateY(-6px); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      backface-visibility: hidden;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, 100% 6px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) 100%, 12px 100%, 12px calc(100% - 6px), 0 calc(100% - 6px), 0 12px, 6px 12px, 6px 6px, 12px 6px);
+    }
+
+    .card-back {
+      justify-content: center;
+      border: 6px solid #b99b58;
+      color: var(--gold-light);
+      background:
+        linear-gradient(45deg, transparent 46%, rgba(243, 199, 95, .07) 47% 53%, transparent 54%) 0 0 / 28px 28px,
+        linear-gradient(-45deg, transparent 46%, rgba(243, 199, 95, .07) 47% 53%, transparent 54%) 0 0 / 28px 28px,
+        #102d3b;
+      box-shadow: inset 0 0 0 4px #07131d, inset 0 0 0 7px #557079, inset 0 0 0 12px #102d3b;
+    }
+
+    .card-back::before,
+    .card-back::after {
+      content: "";
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border: 4px solid var(--gold);
+      transform: rotate(45deg);
+      opacity: .5;
+    }
+
+    .card-back::before { top: -39px; left: -39px; }
+    .card-back::after { right: -39px; bottom: -39px; }
+
+    .back-rune {
+      display: grid;
+      place-items: center;
+      width: 134px;
+      height: 154px;
+      margin-bottom: 28px;
+      border: 4px solid var(--gold);
+      color: var(--gold);
+      background: #0a1c28;
+      box-shadow: 8px 8px 0 #07131d, 12px 12px 0 #b99b58;
+      font: 92px/1 var(--mono-font);
+      text-shadow: 5px 5px 0 #5d4d2b;
+    }
+
+    .card-back strong { font: 700 17px/1 var(--mono-font); letter-spacing: .24em; }
+    .card-back small { margin-top: 14px; color: #8ca7a9; font-size: 13px; letter-spacing: .15em; }
+
+    .card-front {
+      transform: rotateY(180deg);
+      padding: 32px 30px 26px;
+      border: 6px solid #dec780;
+      color: #172c32;
+      background:
+        linear-gradient(rgba(91, 69, 28, .045) 1px, transparent 1px) 0 0 / 100% 7px,
+        var(--paper);
+      box-shadow: inset 0 0 0 4px #78683f, inset 0 0 0 8px var(--paper), inset 0 -12px 0 var(--paper-deep);
+      text-align: center;
+    }
+
+    .card-front::after {
+      content: "NEW PLAYER";
+      position: absolute;
+      top: 18px;
+      right: -35px;
+      width: 150px;
+      padding: 5px 0;
+      color: #ece0bc;
+      background: #284751;
+      transform: rotate(42deg);
+      font: 10px/1 var(--mono-font);
+      letter-spacing: .1em;
+    }
+
+    .avatar-frame {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 108px;
+      height: 108px;
+      margin: 4px auto 20px;
+      border: 4px solid #274752;
+      background: #c8d9ca;
+      box-shadow: 6px 6px 0 #a58d52;
+      font-size: 58px;
+      line-height: 1;
+    }
+
+    .card-nickname {
+      display: block;
+      min-height: 34px;
+      color: #142c34;
+      font-size: 27px;
+      line-height: 1.25;
+      letter-spacing: .05em;
+    }
+
+    .card-class {
+      display: block;
+      margin: 10px 0 20px;
+      color: #6a582c;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card-quote {
+      min-height: 72px;
+      margin: 0;
+      padding: 16px 4px;
+      border-top: 2px dashed #aa986b;
+      border-bottom: 2px dashed #aa986b;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .card-habit {
+      margin: 18px 0 0;
+      color: #52666a;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .complete-badge {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 50%;
+      display: none;
+      min-width: 160px;
+      padding: 13px 20px;
+      border: 3px solid var(--gold-light);
+      color: var(--gold-light);
+      background: #102d38;
+      box-shadow: 7px 7px 0 rgba(0, 0, 0, .35);
+      transform: translate(-50%, -50%) rotate(-7deg);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: .14em;
+    }
+
+    .character-card.is-complete .complete-badge { display: block; }
+    .character-card.is-complete .card-front { filter: grayscale(.65) brightness(.72); }
+    .character-card.is-complete::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 2px solid var(--gold);
+      pointer-events: none;
+      box-shadow: 0 0 24px rgba(243, 199, 95, .24);
+    }
+
+    .selection-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      height: 82px;
+      margin-top: 20px;
+    }
+
+    .selection-tip { color: #9eb2b4; font-size: 16px; }
+    #enter-map[hidden] { display: none; }
+
+    /* S2 · 角色路线 */
+    #scene-map { padding-left: 62px; padding-right: 62px; }
+    .map-layout {
+      display: grid;
+      grid-template-columns: 306px 1fr;
+      gap: 34px;
+      height: 632px;
+    }
+
+    .role-panel {
+      position: relative;
+      padding: 30px 26px;
+      border-left: 4px solid var(--gold);
+      background: rgba(15, 43, 57, .76);
+      box-shadow: inset 0 0 0 1px #294d5b;
+    }
+
+    .role-panel .avatar-frame { width: 94px; height: 94px; margin: 10px 0 24px; font-size: 50px; box-shadow: 6px 6px 0 #07131d; }
+    .role-panel h3 { margin: 0 0 10px; font-size: 29px; line-height: 1.3; }
+    .role-class { margin: 0 0 26px; color: var(--gold); font-size: 16px; }
+
+    .role-meta {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 20px 0;
+      border-top: 1px dashed #4c6870;
+      border-bottom: 1px dashed #4c6870;
+      font-size: 14px;
+    }
+
+    .role-meta div { display: flex; justify-content: space-between; gap: 12px; }
+    .role-meta dt { color: #77949b; }
+    .role-meta dd { margin: 0; color: #d4dfda; text-align: right; }
+
+    .role-quote { margin: 24px 0 0; color: #a9bdbd; font-size: 15px; line-height: 1.8; }
+    .role-number { position: absolute; right: 20px; top: 20px; color: #365864; font: 48px/1 var(--mono-font); }
+
+    .adventure-panel {
+      display: grid;
+      grid-template-rows: 390px 1fr;
+      min-width: 0;
+    }
+
+    .route-board {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #31515e;
+      background:
+        linear-gradient(rgba(122, 216, 203, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122, 216, 203, .055) 1px, transparent 1px),
+        rgba(5, 22, 31, .74);
+      background-size: 28px 28px;
+      box-shadow: inset 0 0 45px rgba(0, 0, 0, .35);
+    }
+
+    .route-board::before {
+      content: "ADVENTURE MAP";
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      color: #25434e;
+      font: 28px/1 var(--mono-font);
+      letter-spacing: .1em;
+    }
+
+    .route-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .route-base { fill: none; stroke: #34535e; stroke-width: 5; stroke-dasharray: 10 9; }
+    .route-progress {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 5;
+      stroke-linecap: square;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      filter: drop-shadow(0 0 5px rgba(243, 199, 95, .5));
+      transition: stroke-dashoffset .75s steps(12);
+    }
+
+    .route-node {
+      position: absolute;
+      z-index: 2;
+      width: 130px;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .node-dot {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 13px;
+      border: 4px solid #54717a;
+      color: #7f989d;
+      background: #0b202b;
+      box-shadow: 0 0 0 5px #0b202b;
+      font: 14px/1 var(--mono-font);
+      transition: background .25s, border-color .25s, transform .25s;
+    }
+
+    .route-node.is-active .node-dot {
+      border-color: var(--gold-light);
+      color: #172c32;
+      background: var(--gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 0 5px #0b202b, 0 0 22px rgba(243, 199, 95, .45);
+    }
+
+    .route-node.is-active .node-dot span { transform: rotate(-45deg); }
+    .route-node.is-current .node-dot { animation: node-pulse 1s steps(2) infinite; }
+
+    @keyframes node-pulse { 50% { filter: brightness(1.45); } }
+
+    .node-label {
+      display: block;
+      color: #718d94;
+      font-size: 13px;
+      line-height: 1.45;
+      text-shadow: 2px 2px 0 #06121b;
+    }
+
+    .route-node.is-active .node-label { color: var(--paper); }
+    .route-node.endpoint .node-dot { width: 42px; height: 42px; border-color: #8a7340; }
+    .route-node.endpoint .node-label { color: #b6a471; }
+
+    .map-player {
+      position: absolute;
+      z-index: 5;
+      left: 7.2%;
+      top: 79%;
+      transform: translate(-50%, -100%);
+      transition: left .75s steps(12), top .75s steps(12);
+      filter: drop-shadow(5px 6px 0 rgba(0, 0, 0, .35));
+    }
+
+    .pixel-person {
+      position: relative;
+      display: block;
+      width: 36px;
+      height: 52px;
+      --person: var(--gold);
+    }
+
+    .pixel-person::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 0;
+      width: 20px;
+      height: 18px;
+      background: #f0c9a0;
+      border: 4px solid #14242c;
+      box-shadow: -4px 0 0 #14242c, 4px 0 0 #14242c, 0 -4px 0 #14242c;
+    }
+
+    .pixel-person::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 23px;
+      width: 26px;
+      height: 20px;
+      background: var(--person);
+      border: 4px solid #14242c;
+      box-shadow: -4px 0 0 #14242c, 4px 0 0 #14242c, 0 17px 0 -5px #14242c, 8px 17px 0 -5px #14242c;
+    }
+
+    .pixel-person.role-b { --person: var(--cyan); }
+    .pixel-person.role-c { --person: #d6a8d8; }
+
+    .dialogue-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 0 0;
+    }
+
+    .dialogue-box {
+      position: relative;
+      min-height: 134px;
+      padding: 20px 26px;
+      border: 3px solid #759098;
+      color: var(--paper);
+      background: #102b39;
+      box-shadow: inset 0 0 0 4px #071923, 6px 6px 0 #061019;
+    }
+
+    .dialogue-box::after {
+      content: "";
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      animation: cursor-blink 1s steps(2) infinite;
+    }
+
+    @keyframes cursor-blink { 50% { opacity: 0; } }
+
+    #dialogue-speaker { display: block; margin-bottom: 10px; color: var(--gold); font-size: 14px; font-weight: 800; }
+    #dialogue-text { margin: 0; padding-right: 12px; font-size: 19px; line-height: 1.65; }
+    #map-next { min-width: 240px; }
+    #map-next.is-finish { background: var(--cyan); box-shadow: inset 0 -6px 0 rgba(14, 74, 75, .25), inset 0 0 0 3px #b9f2df; }
+
+    /* S4 · 三线汇合 */
+    #scene-merge { padding-left: 72px; padding-right: 72px; }
+    .merge-heading { position: relative; z-index: 5; text-align: center; }
+    .merge-heading .eyebrow { justify-content: center; }
+    .merge-heading h2 { margin: 0; font-size: 44px; }
+    .merge-heading p { margin: 12px 0 0; color: var(--muted); font-size: 17px; }
+
+    .merge-world {
+      position: relative;
+      width: 1120px;
+      height: 520px;
+      margin: -4px auto 0;
+    }
+
+    .merge-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .merge-path {
+      fill: none;
+      stroke: #36535d;
+      stroke-width: 4;
+      stroke-dasharray: 10 10;
+      transition: stroke .7s, filter .7s;
+    }
+
+    .merge-world.is-lit .merge-path {
+      stroke: var(--gold);
+      filter: drop-shadow(0 0 5px rgba(243, 199, 95, .5));
+      animation: route-flow 1.4s linear infinite;
+    }
+
+    @keyframes route-flow { to { stroke-dashoffset: -40; } }
+
+    .merge-role {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 220px;
+      padding: 12px 16px;
+      border: 2px solid #4d6870;
+      background: #0d2836;
+      box-shadow: 6px 6px 0 #05121b;
+      transition: border-color .5s, transform .5s;
+    }
+
+    .merge-role.role-a { left: 45px; top: 56px; }
+    .merge-role.role-b { left: 45px; bottom: 50px; }
+    .merge-role.role-c { right: 35px; top: 56px; }
+    .merge-world.is-lit .merge-role { border-color: var(--gold); }
+    .merge-role .avatar-frame { width: 54px; height: 54px; margin: 0; border-width: 3px; font-size: 29px; box-shadow: 3px 3px 0 #061019; }
+    .merge-role strong { display: block; max-width: 120px; font-size: 15px; line-height: 1.4; }
+    .merge-role small { display: block; margin-top: 5px; color: var(--gold); font: 10px/1 var(--mono-font); letter-spacing: .1em; }
+
+    .merge-core {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 52%;
+      width: 48px;
+      height: 48px;
+      border: 5px solid #536a6c;
+      background: #132b32;
+      transform: translate(-50%, -50%) rotate(45deg);
+      transition: background .6s, box-shadow .6s, border-color .6s;
+    }
+
+    .merge-world.is-lit .merge-core {
+      border-color: var(--gold-light);
+      background: var(--gold);
+      box-shadow: 0 0 0 10px rgba(243, 199, 95, .08), 0 0 60px rgba(243, 199, 95, .6);
+    }
+
+    .gate {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 52%;
+      width: 180px;
+      height: 228px;
+      opacity: 0;
+      transform: translate(-50%, -58%) scale(.82);
+      transition: opacity .9s, transform .9s;
+      perspective: 900px;
+    }
+
+    .merge-world.door-ready .gate { opacity: 1; transform: translate(-50%, -58%) scale(1); }
+
+    .gate-light {
+      position: absolute;
+      inset: 12px;
+      background: #fff1b5;
+      box-shadow: 0 0 70px 24px rgba(255, 226, 134, .65);
+      opacity: .25;
+      transition: opacity 1s 1.6s;
+    }
+
+    .gate-frame {
+      position: absolute;
+      inset: 0;
+      border: 12px solid #927844;
+      border-bottom: 0;
+      background: transparent;
+      box-shadow: 0 0 0 5px #241f18, inset 0 0 0 4px #241f18;
+    }
+
+    .gate-frame::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      right: -22px;
+      top: -18px;
+      height: 14px;
+      background: var(--gold);
+      border: 4px solid #241f18;
+    }
+
+    .gate-doors { position: absolute; inset: 12px; display: flex; overflow: hidden; }
+    .gate-door {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      border: 3px solid #342a1b;
+      background:
+        linear-gradient(90deg, transparent 45%, rgba(255, 232, 163, .15) 46% 54%, transparent 55%) 0 0 / 24px 100%,
+        #70542f;
+      transition: transform 1.4s steps(12) 1.7s;
+    }
+
+    .gate-door.left { transform-origin: left center; }
+    .gate-door.right { transform-origin: right center; }
+    .gate-door::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      background: var(--gold-light);
+      box-shadow: 0 0 0 3px #342a1b;
+    }
+
+    .gate-door.left::after { right: 9px; }
+    .gate-door.right::after { left: 9px; }
+    .is-playing .gate-door.left { transform: rotateY(-105deg); }
+    .is-playing .gate-door.right { transform: rotateY(105deg); }
+    .is-playing .gate-light { opacity: 1; }
+
+    .destination-label {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: calc(52% + 112px);
+      min-width: 200px;
+      padding: 10px 16px;
+      border: 1px solid #7f6d43;
+      color: var(--gold-light);
+      background: #0a1b25;
+      transform: translateX(-50%);
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: .1em;
+      opacity: 0;
+      transition: opacity .6s .5s;
+    }
+
+    .merge-world.door-ready .destination-label { opacity: 1; }
+    .merge-action { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); text-align: center; }
+    .merge-action p { margin: 0 0 14px; color: #8fa6a8; font-size: 14px; }
+
+    /* S5 · 最终过场 */
+    #scene-finale { padding: 0; overflow: hidden; background: #071722; }
+    .final-world { position: absolute; inset: 0; overflow: hidden; }
+    .final-world::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 49.7%, rgba(243, 199, 95, .12) 50%, transparent 50.3%),
+        radial-gradient(ellipse at 50% 52%, rgba(243, 199, 95, .18), transparent 42%);
+    }
+
+    .final-world::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 800px;
+      height: 700px;
+      background: conic-gradient(from 160deg at 50% 50%, transparent, rgba(255, 232, 163, .15), transparent 22%, rgba(255, 232, 163, .1), transparent 45%);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 1.5s 2s;
+      pointer-events: none;
+    }
+
+    .final-world.is-playing::after { opacity: 1; }
+    .final-chapter { position: absolute; z-index: 5; top: 104px; left: 54px; margin: 0; color: #6e8d94; font: 14px/1 var(--mono-font); letter-spacing: .18em; }
+
+    .final-gate {
+      top: 48%;
+      width: 220px;
+      height: 280px;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .final-paths { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .final-paths path { fill: none; stroke: #37515a; stroke-width: 3; stroke-dasharray: 8 12; }
+
+    .runner {
+      position: absolute;
+      z-index: 7;
+      opacity: 1;
+      filter: drop-shadow(6px 7px 0 rgba(0, 0, 0, .4));
+    }
+
+    .runner-a { left: 19%; top: 70%; }
+    .runner-b { left: 78%; top: 70%; }
+    .runner-c { left: 49%; top: 84%; }
+    .is-playing .runner-a { animation: runner-a 1.8s steps(18) .15s forwards; }
+    .is-playing .runner-b { animation: runner-b 1.8s steps(18) .15s forwards; }
+    .is-playing .runner-c { animation: runner-c 1.8s steps(18) .15s forwards; }
+
+    @keyframes runner-a { to { left: 43%; top: 66%; } }
+    @keyframes runner-b { to { left: 55%; top: 66%; } }
+    @keyframes runner-c { to { top: 70%; } }
+
+    .final-copy {
+      position: absolute;
+      z-index: 10;
+      left: 50%;
+      top: 49%;
+      width: 1000px;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      opacity: 0;
+    }
+
+    .is-playing .final-copy { animation: final-reveal 1s steps(10) 2.8s forwards; }
+
+    @keyframes final-reveal {
+      from { opacity: 0; transform: translate(-50%, -44%) scale(.94); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .final-copy .final-overline { margin: 0 0 20px; color: #604f29; font: 800 16px/1 var(--mono-font); letter-spacing: .35em; }
+    .final-copy h2 {
+      margin: 0;
+      color: #152c32;
+      font-size: 76px;
+      line-height: 1.2;
+      letter-spacing: .1em;
+      text-shadow: 3px 3px 0 rgba(255, 255, 255, .45);
+    }
+
+    .final-copy .final-subtitle { margin: 24px 0 0; color: #314b4d; font-size: 24px; font-weight: 700; letter-spacing: .12em; }
+    #finish-button { position: absolute; z-index: 12; left: 50%; bottom: 70px; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+    #finish-button.is-ready { opacity: 1; pointer-events: auto; transition: opacity .4s; }
+    #finish-button.is-ready:hover { transform: translateX(-50%) translateY(-3px); }
+
+    #final-video {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #03090f;
+    }
+
+    /* S6 · 收尾 */
+    #scene-end { text-align: center; padding-top: 150px; }
+    .end-rune {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 36px;
+      border: 6px solid var(--gold);
+      background: #17323c;
+      box-shadow: 10px 10px 0 #030b11;
+      transform: rotate(45deg);
+    }
+
+    .end-rune::after { content: ""; display: block; width: 24px; height: 24px; margin: 23px; background: var(--gold); }
+    #scene-end .eyebrow { justify-content: center; }
+    #scene-end h2 { margin: 0; color: var(--gold-light); font-size: 80px; letter-spacing: .12em; }
+    #scene-end .end-copy { margin: 24px 0 46px; color: #a7bcbd; font-size: 22px; letter-spacing: .18em; }
+    .end-party { display: flex; justify-content: center; align-items: flex-end; gap: 70px; height: 100px; }
+    .end-party .pixel-person { transform: scale(1.4); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="新人 RPG 自我介绍游戏">
+    <div class="stars" aria-hidden="true"></div>
+
+    <header class="hud">
+      <div class="hud-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>NEW GAME <small>/ 新人冒险录</small></span>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-button" id="sound-toggle" type="button" aria-pressed="false" title="切换合成音效（M）">音效 OFF</button>
+        <button class="icon-button" id="fullscreen-toggle" type="button" title="切换全屏（F）">全屏 ↗</button>
+      </div>
+    </header>
+
+    <section class="scene is-active" id="scene-intro" data-scene="intro" aria-labelledby="intro-title">
+      <div class="intro-layout">
+        <div class="intro-copy">
+          <p class="intro-logo">新人冒险录</p>
+          <p class="eyebrow">Annual Party · Chapter 01</p>
+          <h1 id="intro-title">欢迎来到<span>我们的冒险</span></h1>
+          <p class="intro-subtitle">三位新人，三条路线，一个目的地</p>
+          <button class="rpg-button" id="start-button" type="button">开始选择角色</button>
+          <div class="intro-meta"><span>3 NEW PLAYERS</span><span>1 SHARED DESTINATION</span></div>
+        </div>
+
+        <div class="intro-visual" aria-hidden="true">
+          <svg class="intro-map" viewBox="0 0 720 620" shape-rendering="crispEdges">
+            <defs>
+              <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M32 0H0V32" fill="none" stroke="#234552" stroke-width="1" opacity=".45"/>
+              </pattern>
+            </defs>
+            <path d="M80 94H600V118H632V144H656V502H632V528H600V552H94V528H66V502H42V154H66V118H80Z" fill="#0c2734" stroke="#365661" stroke-width="3"/>
+            <path d="M80 94H600V118H632V144H656V502H632V528H600V552H94V528H66V502H42V154H66V118H80Z" fill="url(#map-grid)"/>
+            <path d="M70 416H154V390H214V336H274V310H334V258H394V232H454V180H548V154H626V224H574V250H502V284H446V336H388V362H330V414H268V440H202V466H70Z" fill="#173b43"/>
+            <path d="M118 458H182V430H244V378H304V352H362V300H424V274H480V222H540V196" fill="none" stroke="#6d623c" stroke-width="18" stroke-dasharray="8 8"/>
+            <path d="M118 458H182V430H244V378H304V352H362V300H424V274H480V222H540V196" fill="none" stroke="#f3c75f" stroke-width="5" stroke-dasharray="10 9"/>
+            <path d="M104 176H136V144H168V176H200V208H104Z" fill="#28515a"/>
+            <path d="M122 176H140V158H160V176H180V192H122Z" fill="#7ad8cb" opacity=".55"/>
+            <path d="M252 500H284V468H316V500H348V532H252Z" fill="#28515a"/>
+            <path d="M478 394H510V362H542V394H574V426H478Z" fill="#28515a"/>
+            <g fill="#7ad8cb" opacity=".5">
+              <rect x="102" y="274" width="12" height="28"/><rect x="90" y="286" width="36" height="12"/>
+              <rect x="580" y="338" width="12" height="28"/><rect x="568" y="350" width="36" height="12"/>
+              <rect x="358" y="144" width="12" height="28"/><rect x="346" y="156" width="36" height="12"/>
+            </g>
+            <g transform="translate(490 116)">
+              <path d="M0 32H12V12H28V0H76V12H92V32H104V136H0Z" fill="#07131d" stroke="#f3c75f" stroke-width="5"/>
+              <path d="M22 44H82V136H22Z" fill="#725a33" stroke="#d8bd72" stroke-width="4"/>
+              <path d="M52 44V136" stroke="#342a1b" stroke-width="4"/>
+              <rect x="43" y="88" width="6" height="6" fill="#ffe8a3"/><rect x="58" y="88" width="6" height="6" fill="#ffe8a3"/>
+            </g>
+            <g transform="translate(92 412)">
+              <rect x="8" y="0" width="22" height="22" fill="#f0c9a0" stroke="#07131d" stroke-width="5"/>
+              <rect x="4" y="28" width="30" height="28" fill="#f3c75f" stroke="#07131d" stroke-width="5"/>
+              <rect x="4" y="58" width="10" height="16" fill="#07131d"/><rect x="24" y="58" width="10" height="16" fill="#07131d"/>
+            </g>
+            <g fill="#f3c75f">
+              <rect x="176" y="414" width="12" height="12"/><rect x="294" y="340" width="12" height="12"/>
+              <rect x="414" y="262" width="12" height="12"/><rect x="528" y="184" width="12" height="12"/>
+            </g>
+            <g fill="#f1e3bd" opacity=".8">
+              <rect x="228" y="166" width="5" height="5"/><rect x="408" y="434" width="5" height="5"/>
+              <rect x="594" y="284" width="5" height="5"/><rect x="168" y="332" width="5" height="5"/>
+            </g>
+          </svg>
+          <span class="map-label origin">START / 辽宁</span>
+          <span class="map-label destination">DESTINATION / ???</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="scene-select" data-scene="select" aria-labelledby="select-title">
+      <div class="scene-heading">
+        <div>
+          <p class="eyebrow">Player Select</p>
+          <h2 id="select-title">请选择你的角色</h2>
+          <p id="select-message">三张卡牌，三段尚未揭晓的冒险。</p>
+        </div>
+        <div class="selection-status">冒险进度<br><strong id="progress-count">0 / 3</strong> 已完成</div>
+      </div>
+      <div class="card-row" id="card-row" aria-label="盲选角色卡牌"></div>
+      <div class="selection-action">
+        <span class="selection-tip" id="selection-tip">点击任意卡背，揭晓第一位新队友</span>
+        <button class="rpg-button" id="enter-map" type="button" hidden>进入冒险地图</button>
+      </div>
+    </section>
+
+    <section class="scene" id="scene-map" data-scene="map" aria-labelledby="map-title">
+      <div class="scene-heading">
+        <div>
+          <p class="eyebrow">Adventure Route</p>
+          <h2 id="map-title">角色冒险地图</h2>
+        </div>
+        <div class="chapter-no" id="map-chapter">01</div>
+      </div>
+      <div class="map-layout">
+        <aside class="role-panel" aria-label="当前角色信息">
+          <span class="role-number" id="role-number">A</span>
+          <div class="avatar-frame" id="map-avatar"></div>
+          <h3 id="map-nickname"></h3>
+          <p class="role-class" id="map-class"></p>
+          <dl class="role-meta">
+            <div><dt>出发地</dt><dd id="map-origin"></dd></div>
+            <div><dt>加入记录</dt><dd id="map-join"></dd></div>
+            <div><dt>小习惯</dt><dd id="map-habit"></dd></div>
+          </dl>
+          <p class="role-quote" id="map-quote"></p>
+        </aside>
+        <div class="adventure-panel">
+          <div class="route-board" id="route-board">
+            <svg class="route-svg" viewBox="0 0 900 390" preserveAspectRatio="none" aria-hidden="true">
+              <path class="route-base" d="M65 308L210 246L400 113L620 246L825 103"/>
+              <path class="route-progress" id="route-progress" pathLength="1" d="M65 308L210 246L400 113L620 246L825 103"/>
+            </svg>
+            <div id="route-nodes"></div>
+            <div class="map-player" id="map-player" aria-hidden="true"><span class="pixel-person"></span></div>
+          </div>
+          <div class="dialogue-row">
+            <div class="dialogue-box" aria-live="polite">
+              <span id="dialogue-speaker">系统</span>
+              <p id="dialogue-text">新的路线已经展开。点击「下一步」，开始这段冒险。</p>
+            </div>
+            <button class="rpg-button" id="map-next" type="button">下一步</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="scene-merge" data-scene="merge" aria-labelledby="merge-title">
+      <div class="merge-heading">
+        <p class="eyebrow">Routes Converge</p>
+        <h2 id="merge-title">三条路线，在此汇合</h2>
+        <p>不同的故事，抵达同一个目的地。</p>
+      </div>
+      <div class="merge-world" id="merge-world">
+        <svg class="merge-lines" viewBox="0 0 1120 520" preserveAspectRatio="none" aria-hidden="true">
+          <path class="merge-path" d="M265 105H390V166H470V270H560"/>
+          <path class="merge-path" d="M265 410H390V366H470V270H560"/>
+          <path class="merge-path" d="M855 105H730V166H650V270H560"/>
+        </svg>
+        <div id="merge-roles"></div>
+        <div class="merge-core" aria-hidden="true"></div>
+        <div class="gate" aria-hidden="true">
+          <div class="gate-light"></div>
+          <div class="gate-doors"><div class="gate-door left"></div><div class="gate-door right"></div></div>
+          <div class="gate-frame"></div>
+        </div>
+        <div class="destination-label" id="destination-label"></div>
+      </div>
+      <div class="merge-action">
+        <p id="merge-hint">汇合点正在响应三位新队友的信号…</p>
+        <button class="rpg-button" id="push-door" type="button" disabled>推开门</button>
+      </div>
+    </section>
+
+    <section class="scene" id="scene-finale" data-scene="finale" aria-labelledby="final-title">
+      <div class="final-world" id="final-world">
+        <p class="final-chapter">FINAL CHAPTER / 同一扇门</p>
+        <svg class="final-paths" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 640H320V580H560V520H800"/>
+          <path d="M1600 640H1280V580H1040V520H800"/>
+          <path d="M800 900V520"/>
+        </svg>
+        <div class="gate final-gate" aria-hidden="true">
+          <div class="gate-light"></div>
+          <div class="gate-doors"><div class="gate-door left"></div><div class="gate-door right"></div></div>
+          <div class="gate-frame"></div>
+        </div>
+        <div class="runner runner-a" aria-hidden="true"><span class="pixel-person role-a"></span></div>
+        <div class="runner runner-b" aria-hidden="true"><span class="pixel-person role-b"></span></div>
+        <div class="runner runner-c" aria-hidden="true"><span class="pixel-person role-c"></span></div>
+        <div class="final-copy">
+          <p class="final-overline">A NEW ADVENTURE BEGINS</p>
+          <h2 id="final-title"></h2>
+          <p class="final-subtitle" id="final-subtitle"></p>
+        </div>
+        <video id="final-video" hidden playsinline preload="none"></video>
+      </div>
+      <button class="rpg-button" id="finish-button" type="button">结束</button>
+    </section>
+
+    <section class="scene" id="scene-end" data-scene="end" aria-labelledby="end-title">
+      <div class="end-rune" aria-hidden="true"></div>
+      <p class="eyebrow">Game Clear · Party Established</p>
+      <h2 id="end-title">新队友，新关卡</h2>
+      <p class="end-copy">这不是终点，是下一关的开始。</p>
+      <div class="end-party" aria-hidden="true">
+        <span class="pixel-person role-a"></span>
+        <span class="pixel-person role-b"></span>
+        <span class="pixel-person role-c"></span>
+      </div>
+    </section>
+
+    <footer class="hud-footer">
+      <div class="key-hint"><span class="key">SPACE</span><span class="key">ENTER</span><span>推进</span></div>
+      <span>V1.0 DEMO · OFFLINE RPG PRESENTATION</span>
+    </footer>
+  </main>
+
+  <script>
+    /* ================================================================
+       内容配置区：后续只需替换此处占位文案，不需要修改流程逻辑。
+       未提供的个人信息统一保留“【待填写】”，不要编造真实经历。
+       finalVideo 可填本地相对路径；留空时使用内置 CSS 过场动画。
+       ================================================================ */
+    const DATA = {
+      finalTitle: "欢迎来到松下",
+      finalSubtitle: "这不是终点，是下一关的开始",
+      destination: "天津工厂",
+      finalVideo: "",
+      roles: [
+        {
+          id: "A",
+          nickname: "【待填写】",
+          classLabel: "【待填写：游戏化定位】",
+          catchphrase: "【待填写：一句不套路的话】",
+          habit: "【待填写：一个小习惯】",
+          origin: "辽宁",
+          joinNote: "2025年8月加入",
+          avatar: "🧭",
+          routeNodes: [
+            { label: "起点：辽宁", text: "【待填写】" },
+            { label: "节点1", text: "【待填写】" },
+            { label: "节点2", text: "【待填写】" }
+          ],
+          endpointInitial: "未知区域（未解锁）"
+        },
+        {
+          id: "B",
+          nickname: "【待填写】",
+          classLabel: "【待填写：游戏化定位】",
+          catchphrase: "【待填写：一句不套路的话】",
+          habit: "【待填写：一个小习惯】",
+          origin: "辽宁",
+          joinNote: "【待填写：加入时间】",
+          avatar: "🎒",
+          routeNodes: [
+            { label: "起点：辽宁", text: "【待填写】" },
+            { label: "节点1", text: "【待填写】" },
+            { label: "节点2", text: "【待填写】" }
+          ],
+          endpointInitial: "未知区域（未解锁）"
+        },
+        {
+          id: "C",
+          nickname: "【待填写】",
+          classLabel: "【待填写：游戏化定位】",
+          catchphrase: "【待填写：一句不套路的话】",
+          habit: "【待填写：一个小习惯】",
+          origin: "辽宁",
+          joinNote: "【待填写：加入时间】",
+          avatar: "🛰️",
+          routeNodes: [
+            { label: "起点：辽宁", text: "【待填写】" },
+            { label: "节点1", text: "【待填写】" },
+            { label: "节点2", text: "【待填写】" }
+          ],
+          endpointInitial: "未知区域（未解锁）"
+        }
+      ]
+    };
+
+    const SCENES = Object.freeze({
+      INTRO: "intro",
+      SELECT: "select",
+      MAP: "map",
+      MERGE: "merge",
+      FINALE: "finale",
+      END: "end"
+    });
+
+    const state = {
+      scene: SCENES.INTRO,
+      completed: new Set(),
+      selectedId: null,
+      activeId: null,
+      currentNode: -1,
+      atEndpoint: false,
+      sound: false,
+      timers: []
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const getRole = (id) => DATA.roles.find((role) => role.id === id);
+
+    /* 16:9 舞台等比缩放，适配 1920×1080 投影及较小窗口。 */
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+      $("#stage").style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+
+    function later(callback, delay) {
+      const timer = window.setTimeout(callback, delay);
+      state.timers.push(timer);
+      return timer;
+    }
+
+    function clearTimers() {
+      state.timers.forEach(window.clearTimeout);
+      state.timers = [];
+    }
+
+    function showScene(sceneName) {
+      clearTimers();
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      $$(".scene").forEach((scene) => scene.classList.toggle("is-active", scene.dataset.scene === sceneName));
+      state.scene = sceneName;
+      $(".hud-footer").style.display = sceneName === SCENES.FINALE ? "none" : "flex";
+    }
+
+    /* 轻量合成音效：默认关闭，只有用户主动开启后才创建 AudioContext。 */
+    let audioContext = null;
+    function playTone(kind = "move") {
+      if (!state.sound) return;
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      audioContext ||= new AudioCtor();
+      const notes = kind === "reveal" ? [392, 523] : kind === "final" ? [262, 330, 392, 523] : [440];
+      notes.forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const start = audioContext.currentTime + index * .09;
+        oscillator.type = "square";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.035, start);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .12);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + .13);
+      });
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      const button = $("#sound-toggle");
+      button.textContent = `音效 ${state.sound ? "ON" : "OFF"}`;
+      button.setAttribute("aria-pressed", String(state.sound));
+      if (state.sound) playTone("reveal");
+    }
+
+    async function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch {
+        /* 浏览器限制全屏时保留当前窗口，不影响演示流程。 */
+      }
+    }
+
+    function buildCards() {
+      $("#card-row").innerHTML = DATA.roles.map((role) => `
+        <button class="character-card" type="button" data-role="${role.id}" aria-label="盲选角色卡牌">
+          <span class="card-inner">
+            <span class="card-face card-back" aria-hidden="true">
+              <span class="back-rune">?</span>
+              <strong>NEW PLAYER</strong>
+              <small>点击揭晓</small>
+            </span>
+            <span class="card-face card-front">
+              <span class="avatar-frame">${role.avatar}</span>
+              <strong class="card-nickname">${role.nickname}</strong>
+              <span class="card-class">${role.classLabel}</span>
+              <p class="card-quote">“${role.catchphrase}”</p>
+              <p class="card-habit">小习惯 / ${role.habit}</p>
+            </span>
+          </span>
+          <span class="complete-badge">已解锁</span>
+        </button>
+      `).join("");
+
+      $$(".character-card").forEach((card) => {
+        card.addEventListener("click", () => selectRole(card.dataset.role));
+      });
+    }
+
+    function renderSelection(message) {
+      $("#progress-count").textContent = `${state.completed.size} / ${DATA.roles.length}`;
+      $("#select-message").textContent = message || (state.completed.size ? "该角色冒险结束，请选择下一个角色" : "三张卡牌，三段尚未揭晓的冒险。");
+      $$(".character-card").forEach((card) => {
+        const id = card.dataset.role;
+        const complete = state.completed.has(id);
+        const selected = state.selectedId === id;
+        card.classList.toggle("is-complete", complete);
+        card.classList.toggle("is-flipped", complete || selected);
+        card.disabled = complete;
+        card.setAttribute("aria-pressed", String(selected));
+        card.setAttribute("aria-label", complete ? `角色 ${id}，已解锁，不可重复选择` : selected ? `角色 ${id}，已揭晓` : `盲选角色卡牌 ${id}`);
+      });
+      const hasSelection = Boolean(state.selectedId);
+      $("#enter-map").hidden = !hasSelection;
+      $("#selection-tip").hidden = hasSelection;
+      if (!hasSelection) $("#selection-tip").textContent = state.completed.size ? "选择一张尚未解锁的卡牌，继续冒险" : "点击任意卡背，揭晓第一位新队友";
+    }
+
+    function selectRole(id) {
+      if (state.completed.has(id)) return;
+      state.selectedId = id;
+      renderSelection("角色已揭晓，准备进入属于TA的冒险地图。");
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      playTone("reveal");
+    }
+
+    function enterSelection() {
+      state.selectedId = null;
+      state.activeId = null;
+      showScene(SCENES.SELECT);
+      renderSelection();
+    }
+
+    const routePositions = [
+      { x: 23.3, y: 63.1 },
+      { x: 44.4, y: 29.0 },
+      { x: 68.9, y: 63.1 },
+      { x: 91.7, y: 26.4 }
+    ];
+
+    function enterMap() {
+      if (!state.selectedId) return;
+      state.activeId = state.selectedId;
+      state.currentNode = -1;
+      state.atEndpoint = false;
+      const role = getRole(state.activeId);
+
+      $("#map-chapter").textContent = String(DATA.roles.indexOf(role) + 1).padStart(2, "0");
+      $("#role-number").textContent = role.id;
+      $("#map-avatar").textContent = role.avatar;
+      $("#map-nickname").textContent = role.nickname;
+      $("#map-class").textContent = role.classLabel;
+      $("#map-origin").textContent = role.origin;
+      $("#map-join").textContent = role.joinNote;
+      $("#map-habit").textContent = role.habit;
+      $("#map-quote").textContent = `“${role.catchphrase}”`;
+      $("#map-player .pixel-person").className = `pixel-person role-${role.id.toLowerCase()}`;
+
+      const nodes = [...role.routeNodes, { label: role.endpointInitial }];
+      $("#route-nodes").innerHTML = nodes.map((node, index) => `
+        <div class="route-node ${index === 3 ? "endpoint" : ""}" data-node="${index}" style="left:${routePositions[index].x}%;top:${routePositions[index].y}%">
+          <span class="node-dot"><span>${index === 3 ? "?" : String(index + 1).padStart(2, "0")}</span></span>
+          <span class="node-label">${node.label}</span>
+        </div>
+      `).join("");
+
+      showScene(SCENES.MAP);
+      updateMap();
+    }
+
+    function updateMap() {
+      const role = getRole(state.activeId);
+      const positionIndex = state.atEndpoint ? 3 : state.currentNode;
+      const position = positionIndex >= 0 ? routePositions[positionIndex] : { x: 7.2, y: 79 };
+      const player = $("#map-player");
+      player.style.left = `${position.x}%`;
+      player.style.top = `${position.y}%`;
+      $("#route-progress").style.strokeDashoffset = String(1 - Math.max(0, positionIndex + 1) / 4);
+
+      $$(".route-node").forEach((node, index) => {
+        node.classList.toggle("is-active", index <= positionIndex);
+        node.classList.toggle("is-current", index === positionIndex);
+      });
+
+      const nextButton = $("#map-next");
+      nextButton.classList.remove("is-finish");
+      $("#dialogue-speaker").textContent = role.nickname;
+
+      if (state.atEndpoint) {
+        const isLastRole = state.completed.size === DATA.roles.length - 1;
+        const endpoint = $$(".route-node")[3];
+        endpoint.querySelector(".node-label").textContent = isLastRole ? DATA.destination : role.endpointInitial;
+        endpoint.querySelector(".node-dot span").textContent = isLastRole ? "◆" : "?";
+        $("#dialogue-speaker").textContent = "系统";
+        $("#dialogue-text").textContent = isLastRole
+          ? "三条路线已经齐备。汇合点正在亮起，下一站，共同抵达。"
+          : "这段冒险暂告一段落。前方仍是未知区域，等待与另外两条路线共同解锁。";
+        nextButton.textContent = isLastRole ? "完成冒险，前往汇合" : "冒险结束，返回选择";
+        nextButton.classList.add("is-finish");
+      } else if (state.currentNode >= 0) {
+        const node = role.routeNodes[state.currentNode];
+        $("#dialogue-speaker").textContent = node.label;
+        $("#dialogue-text").textContent = node.text;
+        nextButton.textContent = state.currentNode === role.routeNodes.length - 1 ? "前往终点" : "下一步";
+      } else {
+        $("#dialogue-speaker").textContent = "系统";
+        $("#dialogue-text").textContent = "新的路线已经展开。点击「下一步」，开始这段冒险。";
+        nextButton.textContent = "下一步";
+      }
+    }
+
+    function advanceMap() {
+      const role = getRole(state.activeId);
+      if (!role) return;
+      if (state.atEndpoint) {
+        completeRole();
+        return;
+      }
+      if (state.currentNode < role.routeNodes.length - 1) state.currentNode += 1;
+      else state.atEndpoint = true;
+      updateMap();
+      playTone();
+    }
+
+    function completeRole() {
+      state.completed.add(state.activeId);
+      playTone("reveal");
+      if (state.completed.size === DATA.roles.length) enterMerge();
+      else enterSelection();
+    }
+
+    function enterMerge() {
+      showScene(SCENES.MERGE);
+      $("#destination-label").textContent = DATA.destination;
+      $("#merge-roles").innerHTML = DATA.roles.map((role) => `
+        <div class="merge-role role-${role.id.toLowerCase()}">
+          <span class="avatar-frame">${role.avatar}</span>
+          <span><strong>${role.nickname}</strong><small>ROUTE COMPLETE</small></span>
+        </div>
+      `).join("");
+
+      const world = $("#merge-world");
+      world.classList.remove("is-lit", "door-ready");
+      $("#push-door").disabled = true;
+      $("#merge-hint").textContent = "汇合点正在响应三位新队友的信号…";
+      later(() => {
+        world.classList.add("is-lit");
+        playTone("reveal");
+      }, 250);
+      later(() => {
+        world.classList.add("door-ready");
+        $("#merge-hint").textContent = `${DATA.destination} · 汇合点已解锁`;
+      }, 850);
+      later(() => { $("#push-door").disabled = false; }, 1500);
+    }
+
+    function startFinale() {
+      showScene(SCENES.FINALE);
+      $("#final-title").textContent = DATA.finalTitle;
+      $("#final-subtitle").textContent = DATA.finalSubtitle;
+      const world = $("#final-world");
+      world.classList.remove("is-playing");
+      void world.offsetWidth;
+      world.classList.add("is-playing");
+      $("#finish-button").classList.remove("is-ready");
+
+      const video = $("#final-video");
+      video.hidden = true;
+      video.pause();
+      if (DATA.finalVideo) {
+        video.src = DATA.finalVideo;
+        video.hidden = false;
+        video.play().catch(() => { video.hidden = true; });
+      } else {
+        video.removeAttribute("src");
+      }
+
+      playTone("final");
+      later(() => $("#finish-button").classList.add("is-ready"), 3900);
+    }
+
+    function finishDemo() {
+      const video = $("#final-video");
+      video.pause();
+      video.hidden = true;
+      showScene(SCENES.END);
+      playTone("final");
+    }
+
+    /* 隐藏的重置能力仅供彩排使用：R 键返回开场并清空全部进度。 */
+    function resetDemo() {
+      clearTimers();
+      const video = $("#final-video");
+      video.pause();
+      video.hidden = true;
+      video.removeAttribute("src");
+      state.completed.clear();
+      state.selectedId = null;
+      state.activeId = null;
+      state.currentNode = -1;
+      state.atEndpoint = false;
+      $("#merge-world").classList.remove("is-lit", "door-ready");
+      $("#final-world").classList.remove("is-playing");
+      $("#finish-button").classList.remove("is-ready");
+      showScene(SCENES.INTRO);
+      renderSelection();
+    }
+
+    function advanceCurrentScene() {
+      switch (state.scene) {
+        case SCENES.INTRO: enterSelection(); break;
+        case SCENES.SELECT: if (state.selectedId) enterMap(); break;
+        case SCENES.MAP: advanceMap(); break;
+        case SCENES.MERGE: if (!$("#push-door").disabled) startFinale(); break;
+        case SCENES.FINALE: if ($("#finish-button").classList.contains("is-ready")) finishDemo(); break;
+        default: break;
+      }
+    }
+
+    $("#start-button").addEventListener("click", enterSelection);
+    $("#enter-map").addEventListener("click", enterMap);
+    $("#map-next").addEventListener("click", advanceMap);
+    $("#push-door").addEventListener("click", startFinale);
+    $("#finish-button").addEventListener("click", finishDemo);
+    $("#sound-toggle").addEventListener("click", toggleSound);
+    $("#fullscreen-toggle").addEventListener("click", toggleFullscreen);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.repeat) return;
+      if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        resetDemo();
+        return;
+      }
+      if (event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        toggleSound();
+        return;
+      }
+      if (event.key !== " " && event.key !== "Enter") return;
+      const focusedButton = event.target instanceof Element ? event.target.closest("button") : null;
+      if (focusedButton && focusedButton.offsetParent !== null) return;
+      event.preventDefault();
+      advanceCurrentScene();
+    });
+
+    window.addEventListener("resize", fitStage);
+    document.addEventListener("fullscreenchange", fitStage);
+
+    buildCards();
+    renderSelection();
+    fitStage();
+  </script>
+</body>
+</html>
