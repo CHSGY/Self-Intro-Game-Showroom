@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欢迎来到我们的冒险</title>
+<style>
+/* ============================================================
+   M1 舞台与配色
+   - 所有视觉尺寸以 1920×1080 舞台坐标为基准，整屏等比缩放
+   - 亮 / 暗两套配色只切 CSS 变量，布局与动效完全一致
+   - 本屏为 M1 验收样板，M2 将替换为正式流程
+   ============================================================ */
+
+/* ---------- 亮调（默认） ---------- */
+:root {
+  color-scheme: light;
+
+  /* 基础色 */
+  --bg:        #F6F4F0;
+  --ink:       #1A1A1A;
+  --ink-2:     #5A5A5A;
+  --accent:    #D8452F;
+  --gold:      #C89B3C;
+  --surface:   #FFFFFF;
+  --line:      rgba(26, 26, 26, .14);
+
+  /* 三色色块系统：深 / 浅 / 强调，各配对应文字色 */
+  --block-dark:   #1A1A1A;
+  --on-dark:      #F6F4F0;
+  --block-light:  #FFFFFF;
+  --on-light:     #1A1A1A;
+  --block-accent: #D8452F;
+  --on-accent:    #FFF8F3;
+
+  /* 照片暖色蒙层（M4 使用） */
+  --veil: rgba(216, 69, 47, .14);
+
+  /* 画幅外的黑边 */
+  --backdrop: #0A0A0A;
+
+  /* 字体与字号（舞台 px） */
+  --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-hero:    380px; /* 巨字，约 19.8vw */
+  --fs-display: 220px;
+  --fs-h1:      120px;
+  --fs-h2:       96px;
+  --fs-node:     64px; /* 节点标题下限 */
+  --fs-body:     36px; /* 正文，≥32px */
+  --fs-caption:  32px; /* 辅助文字，不低于 32px */
+
+  /* 圆角 */
+  --radius: 20px;
+
+  /* 动效参数 */
+  --ease:    cubic-bezier(.22, 1, .36, 1);
+  --d-in:    280ms;
+  --d-out:   180ms;
+  --stagger:  50ms;
+  --d-theme: 200ms;
+}
+
+/* ---------- 暗调 ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:        #121212;
+  --ink:       #F5F5F5;
+  --ink-2:     #A0A0A0;
+  --accent:    #E0B354;
+  --gold:      #E0B354;
+  --surface:   #1B1B1B;
+  --line:      rgba(245, 245, 245, .14);
+
+  --block-dark:   #0A0A0A;
+  --on-dark:      #F5F5F5;
+  --block-light:  #F5F5F5;
+  --on-light:     #121212;
+  --block-accent: #E0B354;
+  --on-accent:    #1A1405;
+
+  --veil: rgba(224, 179, 84, .14);
+}
+
+/* ---------- 基础重置 ---------- */
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--backdrop);
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 16:9 舞台，按视口等比缩放 ---------- */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center center;
+  background: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--d-theme) var(--ease);
+}
+
+/* ---------- 通用入场工具类 ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  opacity: 0;
+  animation: rise var(--d-in) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* ---------- 验收样板屏 ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kicker {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  letter-spacing: .04em;
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+/* 三色色块 */
+.blocks {
+  display: flex;
+  gap: 32px;
+}
+
+.block {
+  flex: 1 1 0;
+  height: 300px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-node);
+  font-weight: 700;
+  letter-spacing: .02em;
+  transition: background-color var(--d-theme) var(--ease), color var(--d-theme) var(--ease);
+}
+
+.block--dark   { background: var(--block-dark);   color: var(--on-dark); }
+.block--light  { background: var(--block-light);  color: var(--on-light); border: 1px solid var(--line); }
+.block--accent { background: var(--block-accent); color: var(--on-accent); }
+
+/* 字号样板 */
+.type {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.type__node {
+  font-size: var(--fs-node);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.type__body {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.type__caption {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* 底部拍数 */
+.foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.beat {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+.beat__n {
+  display: inline-block;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: transform var(--d-out) var(--ease);
+}
+
+.beat__n.is-pop { transform: scale(1.18); }
+
+/* ---------- 点击输入层：覆盖整屏，承接所有点击 ---------- */
+.click-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+}
+
+/* ---------- 亮暗切换：右下角低对比度小图标 ---------- */
+.theme-toggle {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  opacity: .18;
+  cursor: pointer;
+  transition: opacity var(--d-out) var(--ease), transform var(--d-out) var(--ease);
+}
+
+.theme-toggle:hover { opacity: .55; }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle:focus-visible { outline: none; opacity: .7; }
+
+/* ---------- 减少动态效果：全部降级为纯淡入 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-in: 1ms;
+    --d-out: 1ms;
+    --stagger: 0ms;
+    --d-theme: 1ms;
+  }
+  .rise { animation: none; opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <!-- 验收样板屏（M2 起替换为正式流程） -->
+  <main class="screen">
+    <div class="kicker rise" style="--i: 0">M1 · 舞台与配色验收样板</div>
+
+    <div class="spec">
+      <div class="blocks rise" style="--i: 1">
+        <div class="block block--dark">深块</div>
+        <div class="block block--light">浅块</div>
+        <div class="block block--accent">强调块</div>
+      </div>
+
+      <div class="type rise" style="--i: 2">
+        <div class="type__node">节点标题 64px</div>
+        <p class="type__body">正文 36px：点一下画面任意位置，验证点击响应与连点锁；连续快点只会计一拍。</p>
+        <p class="type__caption">辅助文字 32px · 右下角小图标切换亮 / 暗</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="beat">拍数 <span class="beat__n" id="beatNum">01</span></div>
+    </div>
+  </main>
+
+  <!-- 整屏点击输入层 -->
+  <div class="click-layer" id="clickLayer" aria-hidden="true"></div>
+
+  <!-- 亮暗切换图标 -->
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换亮暗配色">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STAGE_W = 1920;
+  var STAGE_H = 1080;
+  var LOCK_MS = 300;           // 点击输入锁：一次推进后 300ms 内忽略后续点击
+  var THEME_KEY = 'showroom-theme';
+
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var beatNum = document.getElementById('beatNum');
+  var themeToggle = document.getElementById('themeToggle');
+
+  /* ============================================================
+     1. 舞台等比缩放：按视口与 1920×1080 的比例取小者
+     ============================================================ */
+  function fitStage() {
+    var s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+    stage.style.setProperty('--s', s.toFixed(4));
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* ============================================================
+     2. 点击输入层：全站唯一的推进入口，带 300ms 防连点锁
+     ============================================================ */
+  var Input = (function () {
+    var locked = false;
+    var timer = 0;
+    var handler = null;
+
+    return {
+      // 注册推进回调（后续模块在切换屏幕时绑定各自的处理）
+      bind: function (fn) { handler = fn; },
+
+      // 尝试推进一拍；被锁住时返回 false，不触发任何逻辑
+      advance: function () {
+        if (locked) return false;
+        locked = true;
+        clearTimeout(timer);
+        timer = setTimeout(function () { locked = false; }, LOCK_MS);
+        if (handler) handler();
+        return true;
+      }
+    };
+  })();
+
+  var clickLayer = document.getElementById('clickLayer');
+  clickLayer.addEventListener('pointerdown', function (e) {
+    // 只响应主键 / 触摸，忽略右键与中键
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    Input.advance();
+  });
+
+  /* ============================================================
+     3. M1 样板交互：点击只更新拍数（M2 会换成状态机推进）
+     ============================================================ */
+  var beat = 1;
+  Input.bind(function () {
+    beat += 1;
+    beatNum.textContent = String(beat).padStart(2, '0');
+
+    // 数字弹一下，验证 click -> 动画链路
+    beatNum.classList.add('is-pop');
+    setTimeout(function () { beatNum.classList.remove('is-pop'); }, 150);
+  });
+
+  /* ============================================================
+     4. 亮暗切换：右下角小图标，切换即写 CSS 变量，记忆到本地
+     ============================================================ */
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (err) { /* 本地存储不可用时忽略，默认亮调 */ }
+
+  themeToggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* 忽略 */ }
+  });
+})();
+</script>
+</body>
+</html>
