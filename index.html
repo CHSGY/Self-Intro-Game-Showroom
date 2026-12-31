@@ -702,25 +702,229 @@ body {
 }
 
 /* ============================================================
-   占位屏（M5 接入汇合后移除）
+   S5 三线汇合 / 门
    ============================================================ */
-.placeholder {
+.s5 { padding: 0; }
+
+.merge {
+  position: absolute;
+  inset: 0;
+}
+
+.merge__lines {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+}
+
+.merge__lines path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: .2;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.merge.is-lines .merge__lines path {
+  animation: drawLine 720ms var(--ease) forwards;
+}
+
+.merge.is-lines .merge__lines path:nth-child(2) { animation-delay: 90ms; }
+.merge.is-lines .merge__lines path:nth-child(3) { animation-delay: 180ms; }
+
+@keyframes drawLine {
+  to { stroke-dashoffset: 0; }
+}
+
+/* 汇合点：先暗后亮 */
+.junction {
+  position: absolute;
+  left: 960px;
+  top: 640px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 240ms linear, box-shadow 400ms var(--ease);
+}
+
+.junction.is-on {
+  background: var(--accent);
+  box-shadow: 0 0 0 16px rgba(216, 69, 47, .16), 0 0 0 42px rgba(216, 69, 47, .06);
+}
+
+/* 门：从汇合点淡入放大 */
+.door {
+  position: absolute;
+  left: 840px;
+  top: 300px;
+  width: 240px;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 8px;
+  opacity: 0;
+  transform: scale(.55);
+  transform-origin: 50% 100%;
+  transition: opacity 420ms var(--ease), transform 560ms var(--ease);
+}
+
+.door.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.door__frame {
+  position: absolute;
+  inset: 0;
+  border: 5px solid var(--accent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.door__glow {
+  position: absolute;
+  inset: 5px;
+  background: #FFFDF6;
+  opacity: 0;
+  transition: opacity 320ms linear;
+}
+
+.door__leaf {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: calc(50% - 7px);
+  background: var(--block-dark);
+  transition: transform 640ms var(--ease);
+}
+
+.door__leaf--l { left: 5px; }
+.door__leaf--r { right: 5px; }
+
+.door.is-open .door__leaf--l { transform: translateX(-100%); }
+.door.is-open .door__leaf--r { transform: translateX(100%); }
+.door.is-open .door__glow { opacity: 1; }
+
+/* 三张已解锁卡 */
+.merge__card {
+  position: absolute;
+  top: 760px;
+  width: 160px;
+  height: 210px;
+  margin-left: -80px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0;
+  transition: opacity 320ms linear, border-color 400ms linear, box-shadow 400ms var(--ease);
+}
+
+.merge__card.is-on { opacity: 1; }
+
+.merge__card.is-lit {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 8px rgba(216, 69, 47, .12);
+}
+
+.merge__card svg {
+  width: 78px;
+  height: 78px;
+  opacity: .28;
+  color: var(--ink);
+}
+
+/* Q 版小人 */
+.chibi {
+  position: absolute;
+  top: 700px;
+  width: 96px;
+  height: 168px;
+  margin-left: -48px;
+  opacity: 0;
+  transition: opacity 280ms linear, transform 900ms var(--ease);
+}
+
+.chibi.is-on { opacity: 1; }
+
+.chibi.is-walk {
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+}
+
+.chibi svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 白光 */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFDF6;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms linear;
+}
+
+.flash.is-on { opacity: 1; }
+
+/* 汇合页提示贴底，避免压住卡片 */
+.s5 .hint { bottom: 22px; }
+
+/* ============================================================
+   S7 收尾
+   ============================================================ */
+.s7 {
+  background: #FFFDF6;
+  color: #141414;
+  display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  padding: 120px;
 }
 
-.placeholder__t {
-  font-size: var(--fs-node);
-  font-weight: 700;
+.s7__line {
+  font-size: 46px;
+  line-height: 1.6;
+  letter-spacing: .02em;
+  color: #5A5A55;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 640ms linear;
 }
 
-.placeholder__s {
-  font-size: var(--fs-caption);
-  color: var(--ink-2);
+.s7__big {
+  font-size: 190px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
 }
+
+.s7__foot {
+  font-size: 34px;
+  letter-spacing: .18em;
+  color: #8A8A80;
+  opacity: 0;
+  transition: opacity 700ms linear;
+}
+
+.s7__line.is-on,
+.s7__big.is-on,
+.s7__foot.is-on { opacity: 1; }
+
+.s7__big.is-on { transform: none; }
 
 /* ============================================================
    输入层与全局控件
@@ -809,10 +1013,57 @@ body {
     <div class="s4__main" id="s4Main"></div>
   </section>
 
-  <!-- 占位屏：M5 接上汇合后移除 -->
-  <section class="scene placeholder" id="next">
-    <div class="placeholder__t">下一屏：三线汇合</div>
-    <div class="placeholder__s">M5 接入后三条路线会向中心收束，门淡入</div>
+  <!-- S5 三线汇合 / 门 -->
+  <section class="scene s5" id="s5">
+    <div class="merge" id="merge">
+      <svg class="merge__lines" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path pathLength="1" d="M360 760 Q660 660 960 640"></path>
+        <path pathLength="1" d="M960 760 L960 640"></path>
+        <path pathLength="1" d="M1560 760 Q1260 660 960 640"></path>
+      </svg>
+
+      <div class="merge__card" style="left:360px" data-i="0">
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="60" cy="42" r="22"></circle>
+          <path d="M18 108c0-23 19-34 42-34s42 11 42 34"></path>
+        </svg>
+      </div>
+      <div class="merge__card" style="left:960px" data-i="1">
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="60" cy="42" r="22"></circle>
+          <path d="M18 108c0-23 19-34 42-34s42 11 42 34"></path>
+        </svg>
+      </div>
+      <div class="merge__card" style="left:1560px" data-i="2">
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4">
+          <circle cx="60" cy="42" r="22"></circle>
+          <path d="M18 108c0-23 19-34 42-34s42 11 42 34"></path>
+        </svg>
+      </div>
+
+      <div class="junction" id="junction"></div>
+
+      <div class="door" id="door">
+        <div class="door__glow"></div>
+        <div class="door__leaf door__leaf--l"></div>
+        <div class="door__leaf door__leaf--r"></div>
+        <div class="door__frame"></div>
+      </div>
+
+      <div class="chibi" id="chibiA" style="--x:360px;--dx:500px;--dy:-150px"></div>
+      <div class="chibi" id="chibiB" style="--x:960px;--dx:0px;--dy:-170px"></div>
+      <div class="chibi" id="chibiC" style="--x:1560px;--dx:-500px;--dy:-150px"></div>
+
+      <div class="hint" id="s5Hint">点击推开门</div>
+      <div class="flash" id="flash"></div>
+    </div>
+  </section>
+
+  <!-- S7 收尾 -->
+  <section class="scene s7" id="s7">
+    <div class="s7__line" id="s7Line">门里面，是你们已经走了很多年的地方</div>
+    <div class="s7__big" id="s7Big">我们来了</div>
+    <div class="s7__foot" id="s7Foot">新队友，新关卡</div>
   </section>
 
   <div class="click-layer" id="clickLayer" aria-hidden="true"></div>
@@ -940,7 +1191,16 @@ body {
   var s4 = document.getElementById('s4');
   var s4Side = document.getElementById('s4Side');
   var s4Main = document.getElementById('s4Main');
-  var nextScene = document.getElementById('next');
+  var s5 = document.getElementById('s5');
+  var merge = document.getElementById('merge');
+  var junction = document.getElementById('junction');
+  var door = document.getElementById('door');
+  var flash = document.getElementById('flash');
+  var s5Hint = document.getElementById('s5Hint');
+  var s7 = document.getElementById('s7');
+  var s7Line = document.getElementById('s7Line');
+  var s7Big = document.getElementById('s7Big');
+  var s7Foot = document.getElementById('s7Foot');
   var beatBox = document.getElementById('beatBox');
   var hint = document.getElementById('hint');
   var clickLayer = document.getElementById('clickLayer');
@@ -1001,7 +1261,7 @@ body {
   }
 
   function show(scene) {
-    [s0, s1, s2, s3, s4, nextScene].forEach(function (el) {
+    [s0, s1, s2, s3, s4, s5, s7].forEach(function (el) {
       el.classList.toggle('is-on', el === scene);
     });
   }
@@ -1287,7 +1547,7 @@ body {
       } else if (picked.length >= DATA.roles.length - 1) {
         // 第三位讲完：直接进汇合
         finishPerson();
-        goNext();
+        enterS5();
         return;
       } else {
         paintUnknown();
@@ -1314,13 +1574,139 @@ body {
     }
   }
 
-  /* ---------- 进入下一屏（M5 汇合） ---------- */
-  function goNext() {
+  /* ============================================================
+     S5 汇合 → S6 推门 → S7 收尾
+     Q 版小人：2.5 头身，扁平二次元，先用通用形象，后续按照片定向替换
+     ============================================================ */
+  var HAIR_A = 'M24 44 q0 -38 36 -40 q36 2 36 40 q-8 -16 -22 -18 q-16 12 -34 6 q-10 -2 -16 12 z';
+  var HAIR_B = 'M24 44 q0 -38 36 -40 q36 2 36 40 q-6 -20 -36 -20 q-30 0 -36 20 z' +
+               'M88 50 q20 24 10 60 q-13 -9 -15 -28 q-2 -19 5 -32 z';
+  var HAIR_C = 'M24 46 q0 -40 36 -42 q36 2 36 42 q-8 -12 -16 -10 q-6 12 -16 10 q-10 -2 -14 -10 q-12 -4 -26 12 z';
+
+  var CHIBI_CFG = [
+    { id: 'chibiA', hair: '#2B2B38', cloth: '#3D4A7A', hairPath: HAIR_A },
+    { id: 'chibiB', hair: '#5B3A2A', cloth: '#D8452F', hairPath: HAIR_B },
+    { id: 'chibiC', hair: '#1C1C22', cloth: '#2F5D4B', hairPath: HAIR_C }
+  ];
+
+  function chibiSVG(cfg) {
+    return '<svg viewBox="0 0 120 200" fill="none">' +
+      '<rect x="46" y="156" width="11" height="38" rx="5.5" fill="#3B3B46"></rect>' +
+      '<rect x="63" y="156" width="11" height="38" rx="5.5" fill="#3B3B46"></rect>' +
+      '<path d="M40 96 q20 -9 40 0 l7 60 q-27 8 -54 0 z" fill="' + cfg.cloth + '"></path>' +
+      '<rect x="27" y="100" width="11" height="44" rx="5.5" fill="' + cfg.cloth + '"></rect>' +
+      '<rect x="82" y="100" width="11" height="44" rx="5.5" fill="' + cfg.cloth + '"></rect>' +
+      '<rect x="54" y="74" width="12" height="16" fill="#E8BE9C"></rect>' +
+      '<circle cx="60" cy="46" r="36" fill="#F8D6B8"></circle>' +
+      '<path d="' + cfg.hairPath + '" fill="' + cfg.hair + '"></path>' +
+      '<ellipse cx="48" cy="48" rx="4.4" ry="6" fill="#232330"></ellipse>' +
+      '<ellipse cx="72" cy="48" rx="4.4" ry="6" fill="#232330"></ellipse>' +
+      '<ellipse cx="40" cy="61" rx="6" ry="3.4" fill="#F0A08A" opacity=".45"></ellipse>' +
+      '<ellipse cx="80" cy="61" rx="6" ry="3.4" fill="#F0A08A" opacity=".45"></ellipse>' +
+    '</svg>';
+  }
+
+  var s5Timers = [];
+
+  function clearS5Timers() {
+    s5Timers.forEach(clearTimeout);
+    s5Timers = [];
+  }
+
+  function after(ms, fn) {
+    s5Timers.push(setTimeout(fn, ms));
+  }
+
+  function mergeCards() {
+    return merge.querySelectorAll('.merge__card');
+  }
+
+  function enterS5() {
     clearTimers();
-    S.state = 'next';
+    clearS5Timers();
+    S.state = 's5';
     hint.classList.remove('is-on');
     setInputLive(false);
-    show(nextScene);
+
+    merge.classList.remove('is-lines');
+    junction.classList.remove('is-on');
+    door.classList.remove('is-on', 'is-open');
+    flash.classList.remove('is-on');
+    s5Hint.classList.remove('is-on');
+
+    var cards = mergeCards();
+    Array.prototype.forEach.call(cards, function (c) {
+      c.classList.remove('is-on', 'is-lit');
+    });
+    CHIBI_CFG.forEach(function (cfg) {
+      var el = document.getElementById(cfg.id);
+      el.classList.remove('is-on', 'is-walk');
+      el.innerHTML = chibiSVG(cfg);
+    });
+
+    show(s5);
+
+    // 三张卡依次点亮
+    Array.prototype.forEach.call(cards, function (c, i) {
+      after(140 + i * 130, function () { c.classList.add('is-on'); });
+      after(430 + i * 130, function () { c.classList.add('is-lit'); });
+    });
+
+    after(780, function () { merge.classList.add('is-lines'); });
+    after(1580, function () { junction.classList.add('is-on'); });
+    after(1840, function () { door.classList.add('is-on'); });
+    after(2520, function () {
+      s5Hint.classList.add('is-on');
+      setInputLive(true);
+    });
+  }
+
+  function openDoor() {
+    if (S.state !== 's5') return;
+    clearS5Timers();
+    S.state = 's6';
+    setInputLive(false);
+    s5Hint.classList.remove('is-on');
+
+    // 三个小人依次走向门
+    CHIBI_CFG.forEach(function (cfg, i) {
+      var el = document.getElementById(cfg.id);
+      after(60 + i * 90, function () {
+        el.classList.add('is-on');
+        after(40, function () { el.classList.add('is-walk'); });
+      });
+    });
+
+    after(1100, function () { door.classList.add('is-open'); });
+    after(1780, function () { flash.classList.add('is-on'); });
+    after(2340, enterS7);
+  }
+
+  function enterS7() {
+    clearS5Timers();
+    S.state = 's7';
+    show(s7);
+    setInputLive(false);
+
+    s7Line.classList.remove('is-on');
+    s7Big.classList.remove('is-on');
+    s7Foot.classList.remove('is-on');
+
+    after(260, function () { s7Line.classList.add('is-on'); });
+    after(2560, function () { s7Line.classList.remove('is-on'); });
+    after(3040, function () { s7Big.classList.add('is-on'); });
+    after(5040, function () {
+      s7Foot.classList.add('is-on');
+      setInputLive(false);
+    });
+  }
+
+  /* 收尾页点击：直接出最终画面 */
+  function endAll() {
+    clearS5Timers();
+    s7Line.classList.remove('is-on');
+    s7Big.classList.add('is-on');
+    s7Foot.classList.add('is-on');
   }
 
   /* ---------- 片头待机结束 → 选卡 ---------- */
@@ -1392,6 +1778,17 @@ body {
       if (!Input.tryLock()) return;
       finishPerson();
       s4Main.innerHTML = '';
+      return;
+    }
+
+    if (S.state === 's5') {
+      if (!Input.tryLock()) return;
+      openDoor();
+      return;
+    }
+
+    if (S.state === 's7') {
+      endAll();
     }
   });
 
