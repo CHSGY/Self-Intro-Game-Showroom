@@ -528,6 +528,180 @@ body {
 .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; }
 
 /* ============================================================
+   S4 角色四拍节点
+   ============================================================ */
+.s4 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  padding: 96px;
+}
+
+/* 左侧常驻角色小卡 */
+.s4__side {
+  flex: 0 0 360px;
+  width: 360px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.mini__photo {
+  height: 360px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mini__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mini__info {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini__name {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+/* 右侧 4:3 主视觉 */
+.s4__main {
+  position: relative;
+  flex: 0 0 1184px;
+  width: 1184px;
+  height: 888px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  transition: opacity 240ms var(--ease), transform 240ms var(--ease);
+}
+
+.s4__main.is-out {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 160ms linear, transform 160ms var(--ease);
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 照片显影：模糊灰度 → 清晰彩色 */
+.shot.is-dev img { animation: develop 300ms var(--ease) both; }
+
+@keyframes develop {
+  from { filter: blur(8px) grayscale(1); transform: scale(1.04); }
+  to   { filter: blur(0) grayscale(0); transform: scale(1); }
+}
+
+/* 无照片时的占位 */
+.shot__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  letter-spacing: .06em;
+  color: var(--ink-2);
+  background: var(--bg);
+  border: 2px dashed var(--line);
+  border-radius: 24px;
+}
+
+/* 叠在照片上的文字 */
+.shot__scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.shot__body {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  bottom: 64px;
+  color: #FFFFFF;
+}
+
+.beat-tag {
+  display: inline-block;
+  padding: 6px 22px;
+  margin-bottom: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 28px;
+  line-height: 1.4;
+  letter-spacing: .08em;
+}
+
+.beat-title {
+  font-size: 76px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+.beat-line {
+  margin-top: 18px;
+  font-size: 40px;
+  line-height: 1.5;
+  opacity: .88;
+}
+
+/* 未知区域（未解锁） */
+.unknown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--block-dark);
+  color: var(--on-dark);
+}
+
+.unknown__t {
+  font-size: 132px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+  opacity: .92;
+}
+
+.unknown__s {
+  font-size: 40px;
+  letter-spacing: .06em;
+  opacity: .55;
+}
+
+/* ============================================================
    占位屏（M5 接入汇合后移除）
    ============================================================ */
 .placeholder {
@@ -629,6 +803,12 @@ body {
     <div class="cards" id="cards"></div>
   </section>
 
+  <!-- S4 角色四拍 -->
+  <section class="scene s4" id="s4">
+    <div class="s4__side" id="s4Side"></div>
+    <div class="s4__main" id="s4Main"></div>
+  </section>
+
   <!-- 占位屏：M5 接上汇合后移除 -->
   <section class="scene placeholder" id="next">
     <div class="placeholder__t">下一屏：三线汇合</div>
@@ -690,7 +870,8 @@ body {
     ],
 
     /* 三位角色。卡正面只显示：照片、姓名、部门、职位、关键词标签
-       photo 留空则显示占位剪影；正式素材到位后填入相对路径或 base64 */
+       photo 留空则显示占位剪影；正式素材到位后填入相对路径或 base64
+       nodes 为四拍：起点 / 转折 / 此刻 / 彩蛋 */
     roles: [
       {
         id: 'A',
@@ -698,7 +879,13 @@ body {
         dept: '【部门】',
         role: '【职位】',
         tags: ['【关键词】', '【关键词】', '【关键词】'],
-        photo: ''
+        photo: '',
+        nodes: [
+          { beat: '起点', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '转折', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '此刻', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '彩蛋', title: '【待填写】', line: '【待填写】', photo: '', caption: '' }
+        ]
       },
       {
         id: 'B',
@@ -706,7 +893,13 @@ body {
         dept: '【部门】',
         role: '【职位】',
         tags: ['【关键词】', '【关键词】', '【关键词】'],
-        photo: ''
+        photo: '',
+        nodes: [
+          { beat: '起点', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '转折', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '此刻', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '彩蛋', title: '【待填写】', line: '【待填写】', photo: '', caption: '' }
+        ]
       },
       {
         id: 'C',
@@ -714,7 +907,13 @@ body {
         dept: '【部门】',
         role: '【职位】',
         tags: ['【关键词】', '【关键词】', '【关键词】'],
-        photo: ''
+        photo: '',
+        nodes: [
+          { beat: '起点', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '转折', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '此刻', title: '【待填写】', line: '【待填写】', photo: '', caption: '' },
+          { beat: '彩蛋', title: '【待填写】', line: '【待填写】', photo: '', caption: '' }
+        ]
       }
     ]
   };
@@ -738,6 +937,9 @@ body {
   var s3 = document.getElementById('s3');
   var s3Head = document.getElementById('s3Head');
   var cardsBox = document.getElementById('cards');
+  var s4 = document.getElementById('s4');
+  var s4Side = document.getElementById('s4Side');
+  var s4Main = document.getElementById('s4Main');
   var nextScene = document.getElementById('next');
   var beatBox = document.getElementById('beatBox');
   var hint = document.getElementById('hint');
@@ -799,7 +1001,7 @@ body {
   }
 
   function show(scene) {
-    [s0, s1, s2, s3, nextScene].forEach(function (el) {
+    [s0, s1, s2, s3, s4, nextScene].forEach(function (el) {
       el.classList.toggle('is-on', el === scene);
     });
   }
@@ -1001,24 +1203,115 @@ body {
     }, 620);
   }
 
-  function finishCard() {
-    var role = openRole;
+  /* ============================================================
+     S4 四拍节点
+     - 左侧角色小卡常驻，右侧 4:3 主视觉 + 叠一句话
+     - 点击任意处推进；照片做显影
+     - 第四拍后：前两位显示"未知区域"，第三位进入汇合
+     ============================================================ */
+  function paintSide(role) {
+    s4Side.innerHTML =
+      '<div class="mini__photo">' + (role.photo
+        ? '<img src="' + role.photo + '" alt="">'
+        : AVATAR_SVG) + '</div>' +
+      '<div class="mini__info">' +
+        '<div class="mini__name"></div>' +
+        '<div class="tags tags--id"></div>' +
+      '</div>';
+
+    s4Side.querySelector('.mini__name').textContent = role.name;
+
+    var box = s4Side.querySelector('.tags--id');
+    [role.dept, role.role].forEach(function (txt) {
+      var t = document.createElement('span');
+      t.className = 'tag tag--solid';
+      t.textContent = txt;
+      box.appendChild(t);
+    });
+  }
+
+  function paintNode() {
+    var role = S.role;
+    var n = role.nodes[S.node];
+
+    var html =
+      '<div class="shot' + (n.photo ? ' is-dev' : '') + '">' +
+        (n.photo
+          ? '<img src="' + n.photo + '" alt="">'
+          : '<div class="shot__empty">【照片待补】</div>') +
+        '<div class="shot__scrim"></div>' +
+        '<div class="shot__body">' +
+          '<span class="beat-tag"></span>' +
+          '<div class="beat-title"></div>' +
+          '<div class="beat-line"></div>' +
+        '</div>' +
+      '</div>';
+
+    s4Main.innerHTML = html;
+    s4Main.querySelector('.beat-tag').textContent = n.beat;
+    s4Main.querySelector('.beat-title').textContent = n.title;
+    s4Main.querySelector('.beat-line').textContent = n.line;
+  }
+
+  function paintUnknown() {
+    s4Main.innerHTML =
+      '<div class="unknown">' +
+        '<div class="unknown__t">未知区域</div>' +
+        '<div class="unknown__s">（未解锁）</div>' +
+      '</div>';
+  }
+
+  function enterS4(role) {
+    clearTimers();
     openRole = null;
+    S.state = 's4';
+    S.role = role;
+    S.node = 0;
+
+    show(s4);
+    s4Main.classList.remove('is-out');
+    paintSide(role);
+    paintNode();
+
+    setInputLive(true);   // 本屏点任意处推进
+  }
+
+  function advanceS4() {
+    s4Main.classList.add('is-out');
+
+    setTimeout(function () {
+      S.node += 1;
+
+      if (S.node < S.role.nodes.length) {
+        paintNode();
+      } else if (picked.length >= DATA.roles.length - 1) {
+        // 第三位讲完：直接进汇合
+        finishPerson();
+        goNext();
+        return;
+      } else {
+        paintUnknown();
+        S.state = 's4end';
+      }
+
+      s4Main.classList.remove('is-out');
+    }, 220);
+  }
+
+  /* 一个人讲完：卡片置灰、入列，回选卡或进汇合 */
+  function finishPerson() {
+    var role = S.role;
+    if (!role || role._used) return;
+
     role._used = true;
     role._el.classList.add('is-used');
     picked.push(role.id);
 
-    setInputLive(false);
     Input.reset();
 
-    if (picked.length >= DATA.roles.length) {
-      S.state = 's3done';
-      setTimeout(goNext, 1100);
-      return;
+    if (picked.length < DATA.roles.length) {
+      enterS3();
     }
-
-    S.state = 's3';
-    s3Head.textContent = '翻开下一张';
   }
 
   /* ---------- 进入下一屏（M5 汇合） ---------- */
@@ -1085,7 +1378,20 @@ body {
 
     if (S.state === 's3open') {
       if (!Input.tryLock()) return;
-      finishCard();
+      if (openRole) enterS4(openRole);
+      return;
+    }
+
+    if (S.state === 's4') {
+      if (!Input.tryLock()) return;
+      advanceS4();
+      return;
+    }
+
+    if (S.state === 's4end') {
+      if (!Input.tryLock()) return;
+      finishPerson();
+      s4Main.innerHTML = '';
     }
   });
 
