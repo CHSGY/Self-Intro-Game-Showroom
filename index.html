@@ -348,7 +348,187 @@ body {
 .hint.is-on { opacity: .45; }
 
 /* ============================================================
-   占位屏（M3 接入选卡后移除）
+   S3 选卡：三张同款卡背，盲选
+   ============================================================ */
+.s3 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  padding: 96px;
+}
+
+.s3__head {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+
+.cards {
+  display: flex;
+  gap: 56px;
+  perspective: 2400px;
+}
+
+.card {
+  position: relative;
+  width: 440px;
+  height: 740px;
+  cursor: pointer;
+  animation: cardRise 420ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--ease);
+}
+
+.card.is-flipped .card__inner { transform: rotateY(180deg); }
+
+.card__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* 卡背：三张完全一致 */
+.card__back {
+  background: var(--block-dark);
+  color: var(--on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back__frame {
+  position: absolute;
+  inset: 22px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  opacity: .18;
+}
+
+.back__mark {
+  width: 150px;
+  height: 150px;
+  opacity: .8;
+}
+
+.back__tip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 46px;
+  text-align: center;
+  font-size: 26px;
+  letter-spacing: .12em;
+  opacity: .5;
+}
+
+/* 卡正面 */
+.card__front {
+  transform: rotateY(180deg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+.photo {
+  height: 440px;
+  flex: 0 0 440px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo__ph {
+  width: 150px;
+  height: 150px;
+  opacity: .22;
+}
+
+.card__info {
+  padding: 22px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card__name {
+  font-size: 50px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 28px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.tag--solid {
+  background: var(--block-dark);
+  color: var(--on-dark);
+  border-color: transparent;
+}
+
+.card__badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 26px;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity var(--d-out) linear;
+}
+
+.card.is-used { pointer-events: none; }
+.card.is-used .card__inner { opacity: .45; }
+.card.is-used .card__badge { opacity: 1; }
+
+.card:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; }
+
+/* ============================================================
+   占位屏（M5 接入汇合后移除）
    ============================================================ */
 .placeholder {
   display: flex;
@@ -443,10 +623,16 @@ body {
     <div class="hint" id="hint">点击任意处继续</div>
   </section>
 
-  <!-- 占位屏：M3 接上选卡后移除 -->
+  <!-- S3 选卡 -->
+  <section class="scene s3" id="s3">
+    <div class="s3__head" id="s3Head">翻开一张，开始冒险</div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- 占位屏：M5 接上汇合后移除 -->
   <section class="scene placeholder" id="next">
-    <div class="placeholder__t">下一屏：选卡</div>
-    <div class="placeholder__s">M3 接入后此处会出现三张盲选卡</div>
+    <div class="placeholder__t">下一屏：三线汇合</div>
+    <div class="placeholder__s">M5 接入后三条路线会向中心收束，门淡入</div>
   </section>
 
   <div class="click-layer" id="clickLayer" aria-hidden="true"></div>
@@ -501,6 +687,35 @@ body {
       { bg: 'accent', hold: 4000, cards: true, lines: [
           { t: '希望你们喜欢', size: 240, anim: 'pop' }
       ] }
+    ],
+
+    /* 三位角色。卡正面只显示：照片、姓名、部门、职位、关键词标签
+       photo 留空则显示占位剪影；正式素材到位后填入相对路径或 base64 */
+    roles: [
+      {
+        id: 'A',
+        name: '【待填写】',
+        dept: '【部门】',
+        role: '【职位】',
+        tags: ['【关键词】', '【关键词】', '【关键词】'],
+        photo: ''
+      },
+      {
+        id: 'B',
+        name: '【待填写】',
+        dept: '【部门】',
+        role: '【职位】',
+        tags: ['【关键词】', '【关键词】', '【关键词】'],
+        photo: ''
+      },
+      {
+        id: 'C',
+        name: '【待填写】',
+        dept: '【部门】',
+        role: '【职位】',
+        tags: ['【关键词】', '【关键词】', '【关键词】'],
+        photo: ''
+      }
     ]
   };
 
@@ -520,6 +735,9 @@ body {
   var s0 = document.getElementById('s0');
   var s1 = document.getElementById('s1');
   var s2 = document.getElementById('s2');
+  var s3 = document.getElementById('s3');
+  var s3Head = document.getElementById('s3Head');
+  var cardsBox = document.getElementById('cards');
   var nextScene = document.getElementById('next');
   var beatBox = document.getElementById('beatBox');
   var hint = document.getElementById('hint');
@@ -563,7 +781,7 @@ body {
 
   /* ============================================================
      3. 状态机
-     s0 -> wipe -> beats(0..5) -> standby -> next
+     s0 -> wipe -> beats(0..5) -> standby -> s3 -> (s3open) -> next
      ============================================================ */
   var S = {
     state: 's0',
@@ -581,7 +799,7 @@ body {
   }
 
   function show(scene) {
-    [s0, s1, s2, nextScene].forEach(function (el) {
+    [s0, s1, s2, s3, nextScene].forEach(function (el) {
       el.classList.toggle('is-on', el === scene);
     });
   }
@@ -684,16 +902,139 @@ body {
     clearTimers();
     S.state = 'standby';
     hint.classList.add('is-on');
-    S.standbyTimer = setTimeout(goNext, STANDBY_MS);
+    S.standbyTimer = setTimeout(goS3, STANDBY_MS);
   }
 
-  /* ---------- 进入下一屏（M3 接入后改为选卡） ---------- */
+  /* ============================================================
+     S3 选卡
+     - 三张卡背完全一致，翻开前看不出是谁
+     - 翻开后需再点一次确认"讲完了"，该卡置灰标已解锁
+     - 三人全部解锁后进入汇合
+     ============================================================ */
+  var AVATAR_SVG =
+    '<svg class="photo__ph" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4">' +
+      '<circle cx="60" cy="42" r="22"></circle>' +
+      '<path d="M18 108c0-23 19-34 42-34s42 11 42 34"></path>' +
+    '</svg>';
+
+  var picked = [];      // 已解锁的角色 id
+  var openRole = null;  // 当前翻开、等待确认的卡
+
+  function buildCards() {
+    DATA.roles.forEach(function (role, idx) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.setProperty('--i', idx);
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.innerHTML =
+        '<div class="card__inner">' +
+          '<div class="card__face card__back">' +
+            '<div class="back__frame"></div>' +
+            '<svg class="back__mark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2">' +
+              '<rect x="31" y="31" width="58" height="58" transform="rotate(45 60 60)"></rect>' +
+              '<circle cx="60" cy="60" r="13"></circle>' +
+            '</svg>' +
+            '<div class="back__tip">点击翻开</div>' +
+          '</div>' +
+          '<div class="card__face card__front">' +
+            '<div class="photo">' + (role.photo
+              ? '<img src="' + role.photo + '" alt="' + role.name + '">'
+              : AVATAR_SVG) + '</div>' +
+            '<div class="card__info">' +
+              '<div class="card__name"></div>' +
+              '<div class="tags tags--id"></div>' +
+              '<div class="tags tags--kw"></div>' +
+            '</div>' +
+            '<span class="card__badge">已解锁</span>' +
+          '</div>' +
+        '</div>';
+
+      card.querySelector('.card__name').textContent = role.name;
+
+      var idBox = card.querySelector('.tags--id');
+      [role.dept, role.role].forEach(function (txt) {
+        var t = document.createElement('span');
+        t.className = 'tag tag--solid';
+        t.textContent = txt;
+        idBox.appendChild(t);
+      });
+
+      var kwBox = card.querySelector('.tags--kw');
+      // 最多显示 4 个关键词，保证标签最多两行、不溢出卡面
+      (role.tags || []).slice(0, 4).forEach(function (txt) {
+        var t = document.createElement('span');
+        t.className = 'tag';
+        t.textContent = txt;
+        kwBox.appendChild(t);
+      });
+
+      card.addEventListener('click', function () { openCard(role); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(role); }
+      });
+
+      role._el = card;
+      cardsBox.appendChild(card);
+    });
+  }
+
+  function enterS3() {
+    clearTimers();
+    hint.classList.remove('is-on');
+    S.state = 's3';
+    show(s3);
+    setInputLive(false);   // 本屏点击交给卡片自己处理
+    Input.reset();
+    s3Head.textContent = picked.length ? '翻开下一张' : '翻开一张，开始冒险';
+  }
+
+  function openCard(role) {
+    if (S.state !== 's3' || role._used || openRole) return;
+    openRole = role;
+    role._el.classList.add('is-flipped');
+    S.state = 's3open';
+    Input.reset();
+    // 翻转结束后，点画面任意处确认"这份讲完了"
+    setTimeout(function () {
+      if (S.state === 's3open') setInputLive(true);
+    }, 620);
+  }
+
+  function finishCard() {
+    var role = openRole;
+    openRole = null;
+    role._used = true;
+    role._el.classList.add('is-used');
+    picked.push(role.id);
+
+    setInputLive(false);
+    Input.reset();
+
+    if (picked.length >= DATA.roles.length) {
+      S.state = 's3done';
+      setTimeout(goNext, 1100);
+      return;
+    }
+
+    S.state = 's3';
+    s3Head.textContent = '翻开下一张';
+  }
+
+  /* ---------- 进入下一屏（M5 汇合） ---------- */
   function goNext() {
     clearTimers();
     S.state = 'next';
     hint.classList.remove('is-on');
     setInputLive(false);
     show(nextScene);
+  }
+
+  /* ---------- 片头待机结束 → 选卡 ---------- */
+  function goS3() {
+    clearTimers();
+    hint.classList.remove('is-on');
+    enterS3();
   }
 
   /* ---------- 启动：S0 → S1 过场 → S2 ---------- */
@@ -724,6 +1065,7 @@ body {
 
   /* ============================================================
      4. 点击推进：拍内跳到下一拍；待机时取消自动跳转并前进
+        选卡翻开后，点画面任意处确认"这份讲完了"
      ============================================================ */
   clickLayer.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -737,7 +1079,13 @@ body {
     if (S.state === 'standby') {
       if (!Input.tryLock()) return;
       clearTimers();          // 取消自动跳转
-      goNext();
+      goS3();
+      return;
+    }
+
+    if (S.state === 's3open') {
+      if (!Input.tryLock()) return;
+      finishCard();
     }
   });
 
@@ -754,6 +1102,11 @@ body {
     root.setAttribute('data-theme', nextTheme);
     try { localStorage.setItem(THEME_KEY, nextTheme); } catch (err) { /* 忽略 */ }
   });
+
+  /* ============================================================
+     6. 初始化：卡片一次建好，后续只改状态
+     ============================================================ */
+  buildCards();
 })();
 </script>
 </body>
