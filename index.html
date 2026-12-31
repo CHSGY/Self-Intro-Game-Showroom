@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>欢迎来到我们的冒险</title>
+<style>
+/* ============================================================
+   年会游戏化自我介绍 · 单文件离线版
+   M1 舞台与配色  ✔ 已验收
+   M2 片头与过场  ← 本版
+   M3 选卡 / M4 节点 / M5 汇合收尾 / M6 现场保障 / M7 内容
+   ============================================================ */
+
+/* ---------- 亮调（默认） ---------- */
+:root {
+  color-scheme: light;
+
+  --bg:        #F6F4F0;
+  --ink:       #1A1A1A;
+  --ink-2:     #5A5A5A;
+  --accent:    #D8452F;
+  --surface:   #FFFFFF;
+  --line:      rgba(26, 26, 26, .14);
+
+  /* 三色块系统 */
+  --block-dark:   #1A1A1A;
+  --on-dark:      #F6F4F0;
+  --block-light:  #FFFFFF;
+  --on-light:     #1A1A1A;
+  --block-accent: #D8452F;
+  --on-accent:    #FFF8F3;
+
+  --veil: rgba(216, 69, 47, .14);
+  --backdrop: #0A0A0A;
+
+  --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-hero:    380px;
+  --fs-title:   160px;
+  --fs-h1:      120px;
+  --fs-node:     64px;
+  --fs-body:     36px;
+  --fs-caption:  32px;
+
+  --radius: 20px;
+
+  --ease:    cubic-bezier(.22, 1, .36, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  --d-in:    280ms;
+  --d-out:   180ms;
+  --stagger:  50ms;
+  --d-theme: 200ms;
+}
+
+/* ---------- 暗调 ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:        #121212;
+  --ink:       #F5F5F5;
+  --ink-2:     #A0A0A0;
+  --accent:    #E0B354;
+  --surface:   #1B1B1B;
+  --line:      rgba(245, 245, 245, .14);
+
+  --block-dark:   #0A0A0A;
+  --on-dark:      #F5F5F5;
+  --block-light:  #F5F5F5;
+  --on-light:     #121212;
+  --block-accent: #E0B354;
+  --on-accent:    #1A1405;
+
+  --veil: rgba(224, 179, 84, .14);
+}
+
+/* ---------- 基础 ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--backdrop);
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 16:9 舞台 ---------- */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center center;
+  background: var(--bg);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--d-theme) var(--ease);
+}
+
+/* ---------- 场景通用 ---------- */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--d-out) linear;
+}
+
+.scene.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ============================================================
+   S0 片头
+   ============================================================ */
+.s0 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 96px;
+}
+
+/* 背景低幅度漂移，避免首屏是死图 */
+.s0__drift {
+  position: absolute;
+  width: 1400px;
+  height: 1400px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .06;
+  left: -420px;
+  top: -520px;
+  animation: drift 26s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(230px, 180px, 0) scale(1.12); }
+}
+
+.s0 > * { position: relative; z-index: 1; }
+
+.s0__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+
+.s0__sub {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  letter-spacing: .02em;
+}
+
+.start-btn {
+  margin-top: 56px;
+  padding: 30px 104px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--block-accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  cursor: pointer;
+  animation: breatheBtn 2.8s ease-in-out infinite;
+  transition: transform var(--d-out) var(--ease), background-color var(--d-theme) var(--ease);
+}
+
+.start-btn:active { transform: scale(.97); }
+.start-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+
+@keyframes breatheBtn {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+
+/* ============================================================
+   S1 过场：五道竖列横扫
+   ============================================================ */
+.s1 {
+  z-index: 3;
+  display: flex;
+  pointer-events: none;
+}
+
+.s1__col {
+  flex: 1 1 0;
+  height: 100%;
+  transform: translateY(102%);
+  animation: wipeCol 1800ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.s1__col:nth-child(odd)  { background: var(--block-dark); }
+.s1__col:nth-child(even) { background: var(--block-accent); }
+
+@keyframes wipeCol {
+  0%   { transform: translateY(102%); }
+  32%  { transform: translateY(0); }
+  58%  { transform: translateY(0); }
+  100% { transform: translateY(-102%); }
+}
+
+/* ============================================================
+   S2 六拍动态片头段
+   ============================================================ */
+.s2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px;
+  transition: background-color 150ms linear, color 150ms linear;
+}
+
+/* 每拍的底色 / 文字色 */
+.s2[data-bg="dark"]   { background: var(--block-dark);   color: var(--on-dark); }
+.s2[data-bg="accent"] { background: var(--block-accent); color: var(--on-accent); }
+.s2[data-bg="light"]  { background: var(--block-light);  color: var(--on-light); }
+.s2[data-bg="plain"]  { background: var(--bg);           color: var(--ink); }
+
+.beat__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+}
+
+.beat__stack.is-quiet { animation: breathe 2.6s ease-in-out 900ms infinite; }
+
+@keyframes breathe {
+  0%, 100% { opacity: .92; }
+  50%      { opacity: 1; }
+}
+
+.line {
+  font-size: var(--fs-hero);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 拍1 / 拍6：弹起过冲 */
+.anim-pop { animation: pop 460ms var(--ease-pop) both; }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(90px) scale(.92) rotate(-2deg); }
+  to   { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* 拍2：逐字落下 */
+.anim-drop span {
+  display: inline-block;
+  animation: drop 360ms var(--ease-pop) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-110px) rotate(-4deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+/* 拍3：三句硬切 */
+.cut {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.cut .line {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.cut .line.is-on { opacity: 1; }
+
+/* 拍4：急停 */
+.anim-quiet { animation: quietIn 700ms var(--ease) both; }
+
+@keyframes quietIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 拍5：炸开 */
+.anim-blast {
+  animation: blast 480ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+
+@keyframes blast {
+  from { opacity: 0; transform: scale(.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* 拍6：三张卡雏形 */
+.mini-cards {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 44px;
+}
+
+.mini-card {
+  width: 170px;
+  height: 240px;
+  border: 3px solid currentColor;
+  border-radius: 16px;
+  opacity: .55;
+  animation: cardIn 380ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(40px) scale(.85); }
+  to   { opacity: .55; transform: translateY(0) scale(1); }
+}
+
+/* 待机提示 */
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  text-align: center;
+  font-size: var(--fs-caption);
+  opacity: 0;
+  transition: opacity 600ms linear;
+  pointer-events: none;
+}
+
+.hint.is-on { opacity: .45; }
+
+/* ============================================================
+   占位屏（M3 接入选卡后移除）
+   ============================================================ */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.placeholder__t {
+  font-size: var(--fs-node);
+  font-weight: 700;
+}
+
+.placeholder__s {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+/* ============================================================
+   输入层与全局控件
+   ============================================================ */
+.click-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.click-layer.is-live { pointer-events: auto; }
+
+.theme-toggle {
+  position: absolute;
+  right: 40px;
+  bottom: 40px;
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  opacity: .18;
+  cursor: pointer;
+  transition: opacity var(--d-out) var(--ease), transform var(--d-out) var(--ease);
+}
+
+.theme-toggle:hover { opacity: .55; }
+.theme-toggle:active { transform: scale(.94); }
+.theme-toggle:focus-visible { outline: none; opacity: .7; }
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-in: 1ms; --d-out: 1ms; --stagger: 0ms; --d-theme: 1ms;
+  }
+  .s0__drift, .start-btn, .beat__stack.is-quiet { animation: none; }
+  .anim-pop, .anim-blast, .anim-quiet, .mini-card,
+  .anim-drop span { animation-duration: 1ms; animation-delay: 0ms; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- S0 片头 -->
+  <section class="scene s0 is-on" id="s0">
+    <div class="s0__drift"></div>
+    <h1 class="s0__title rise" style="--i:0">欢迎来到我们的冒险</h1>
+    <p class="s0__sub rise" style="--i:1">三位新人，三条路线，一个目的地</p>
+    <button class="start-btn rise" id="startBtn" type="button" style="--i:2">开始</button>
+  </section>
+
+  <!-- S1 过场 -->
+  <section class="scene s1" id="s1" aria-hidden="true">
+    <div class="s1__col" style="--i:0"></div>
+    <div class="s1__col" style="--i:1"></div>
+    <div class="s1__col" style="--i:2"></div>
+    <div class="s1__col" style="--i:3"></div>
+    <div class="s1__col" style="--i:4"></div>
+  </section>
+
+  <!-- S2 六拍 -->
+  <section class="scene s2" id="s2" data-bg="dark">
+    <div id="beatBox"></div>
+    <div class="hint" id="hint">点击任意处继续</div>
+  </section>
+
+  <!-- 占位屏：M3 接上选卡后移除 -->
+  <section class="scene placeholder" id="next">
+    <div class="placeholder__t">下一屏：选卡</div>
+    <div class="placeholder__s">M3 接入后此处会出现三张盲选卡</div>
+  </section>
+
+  <div class="click-layer" id="clickLayer" aria-hidden="true"></div>
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换亮暗配色">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="8"></circle>
+      <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     内容区：所有文案集中在此，可整句替换
+     ============================================================ */
+  var DATA = {
+    meta: {
+      title: '欢迎来到我们的冒险',
+      subtitle: '三位新人，三条路线，一个目的地'
+    },
+
+    // 六拍。hold = 本拍停留毫秒；size = 舞台字号 px；bg = 底色方案
+    intro: [
+      { bg: 'dark',   hold: 2500, lines: [{ t: '我们仨', size: 380, anim: 'pop' }] },
+
+      { bg: 'accent', hold: 3500, lines: [
+          { t: '来自', size: 300, anim: 'drop' },
+          { t: '辽宁', size: 300, anim: 'drop' }
+      ] },
+
+      // 第 3 拍：占位文案，待三位本人替换定稿，数据结构已就位
+      { bg: 'light',  hold: 4000, cutMs: 1300, lines: [
+          { t: '性格腼腆',   size: 190, anim: 'cut' },
+          { t: '见人先低头', size: 190, anim: 'cut' },
+          { t: '群里最安静', size: 190, anim: 'cut' }
+      ] },
+
+      // 第 4 拍：全片唯一的"静"，时长不得压缩
+      { bg: 'plain',  hold: 2500, quiet: true, lines: [
+          { t: '……对，我们都是 i 人。', size: 104, anim: 'quiet' }
+      ] },
+
+      { bg: 'dark',   hold: 4500, lines: [
+          { t: '所以我们做了个游戏',       size: 196, anim: 'blast' },
+          { t: '用一个页面，把自己讲一遍', size: 132, anim: 'blast' }
+      ] },
+
+      { bg: 'accent', hold: 4000, cards: true, lines: [
+          { t: '希望你们喜欢', size: 240, anim: 'pop' }
+      ] }
+    ]
+  };
+
+  /* ============================================================
+     常量
+     ============================================================ */
+  var STAGE_W = 1920;
+  var STAGE_H = 1080;
+  var LOCK_MS = 300;        // 点击输入锁
+  var WIPE_MS = 2150;       // 过场总时长
+  var WIPE_REVEAL = 1300;   // 过场中揭开下一屏的时刻
+  var STANDBY_MS = 25000;   // 待机自动跳转
+  var THEME_KEY = 'showroom-theme';
+
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var s0 = document.getElementById('s0');
+  var s1 = document.getElementById('s1');
+  var s2 = document.getElementById('s2');
+  var nextScene = document.getElementById('next');
+  var beatBox = document.getElementById('beatBox');
+  var hint = document.getElementById('hint');
+  var clickLayer = document.getElementById('clickLayer');
+  var themeToggle = document.getElementById('themeToggle');
+
+  /* ============================================================
+     1. 舞台等比缩放
+     ============================================================ */
+  function fitStage() {
+    var s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+    stage.style.setProperty('--s', s.toFixed(4));
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* ============================================================
+     2. 点击输入层：唯一推进入口，带 300ms 防连点锁
+     ============================================================ */
+  var Input = (function () {
+    var locked = false;
+    var timer = 0;
+    return {
+      tryLock: function () {
+        if (locked) return false;
+        locked = true;
+        clearTimeout(timer);
+        timer = setTimeout(function () { locked = false; }, LOCK_MS);
+        return true;
+      },
+      reset: function () {
+        clearTimeout(timer);
+        locked = false;
+      }
+    };
+  })();
+
+  function setInputLive(live) {
+    clickLayer.classList.toggle('is-live', live);
+  }
+
+  /* ============================================================
+     3. 状态机
+     s0 -> wipe -> beats(0..5) -> standby -> next
+     ============================================================ */
+  var S = {
+    state: 's0',
+    beat: 0,
+    beatTimer: 0,
+    cutTimer: 0,
+    standbyTimer: 0
+  };
+
+  function clearTimers() {
+    clearTimeout(S.beatTimer);
+    clearInterval(S.cutTimer);
+    clearTimeout(S.standbyTimer);
+    S.beatTimer = S.cutTimer = S.standbyTimer = 0;
+  }
+
+  function show(scene) {
+    [s0, s1, s2, nextScene].forEach(function (el) {
+      el.classList.toggle('is-on', el === scene);
+    });
+  }
+
+  /* ---------- 六拍渲染 ---------- */
+  function makeLine(line) {
+    var el = document.createElement('div');
+    el.className = 'line';
+    el.style.fontSize = line.size + 'px';
+
+    if (line.anim === 'drop') {
+      // 逐字落下：每字独立错峰 90ms
+      el.classList.add('anim-drop');
+      var delay = 0;
+      Array.prototype.forEach.call(line.t, function (ch) {
+        var sp = document.createElement('span');
+        sp.textContent = ch;
+        sp.style.setProperty('--d', delay);
+        delay += 90;
+        el.appendChild(sp);
+      });
+    } else {
+      el.classList.add('anim-' + line.anim);
+      el.textContent = line.t;
+    }
+    return el;
+  }
+
+  function renderBeat(i) {
+    var b = DATA.intro[i];
+    S.state = 'beats';
+    s2.setAttribute('data-bg', b.bg);
+
+    clearTimers();
+    beatBox.innerHTML = '';
+    hint.classList.remove('is-on');
+
+    var stack = document.createElement('div');
+    stack.className = 'beat__stack' + (b.quiet ? ' is-quiet' : '');
+
+    // 拍6 的三张卡雏形
+    if (b.cards) {
+      var cards = document.createElement('div');
+      cards.className = 'mini-cards';
+      for (var c = 0; c < 3; c++) {
+        var card = document.createElement('div');
+        card.className = 'mini-card';
+        card.style.setProperty('--i', c);
+        cards.appendChild(card);
+      }
+      stack.appendChild(cards);
+    }
+
+    if (b.lines[0].anim === 'cut') {
+      // 三句硬切：同一格叠放，逐句切换
+      var cutBox = document.createElement('div');
+      cutBox.className = 'cut';
+      b.lines.forEach(function (line, idx) {
+        var el = makeLine({ t: line.t, size: line.size, anim: 'quiet' });
+        el.classList.remove('anim-quiet');
+        el.style.animation = 'none';
+        if (idx === 0) el.classList.add('is-on');
+        cutBox.appendChild(el);
+      });
+      stack.appendChild(cutBox);
+
+      var cur = 0;
+      S.cutTimer = setInterval(function () {
+        var items = cutBox.children;
+        items[cur].classList.remove('is-on');
+        cur = (cur + 1) % items.length;
+        items[cur].classList.add('is-on');
+      }, b.cutMs || 1300);
+    } else {
+      b.lines.forEach(function (line, idx) {
+        var el = makeLine(line);
+        if (line.anim === 'blast') el.style.setProperty('--i', idx);
+        stack.appendChild(el);
+      });
+    }
+
+    beatBox.appendChild(stack);
+
+    // 本拍停留结束后自动进入下一拍
+    S.beatTimer = setTimeout(nextBeat, b.hold);
+  }
+
+  function nextBeat() {
+    clearTimers();
+    S.beat += 1;
+    if (S.beat >= DATA.intro.length) {
+      toStandby();
+    } else {
+      renderBeat(S.beat);
+    }
+  }
+
+  /* ---------- 待机 ---------- */
+  function toStandby() {
+    clearTimers();
+    S.state = 'standby';
+    hint.classList.add('is-on');
+    S.standbyTimer = setTimeout(goNext, STANDBY_MS);
+  }
+
+  /* ---------- 进入下一屏（M3 接入后改为选卡） ---------- */
+  function goNext() {
+    clearTimers();
+    S.state = 'next';
+    hint.classList.remove('is-on');
+    setInputLive(false);
+    show(nextScene);
+  }
+
+  /* ---------- 启动：S0 → S1 过场 → S2 ---------- */
+  function startShow() {
+    if (S.state !== 's0') return;
+    S.state = 'wipe';
+    setInputLive(false);
+    Input.reset();
+
+    show(s1);
+
+    // 过场中段：底下先把第一拍铺好
+    setTimeout(function () {
+      show(s2);
+      S.beat = 0;
+      renderBeat(0);
+    }, WIPE_REVEAL);
+
+    // 过场结束：撤掉遮挡，交回点击控制
+    setTimeout(function () {
+      s1.classList.remove('is-on');
+      setInputLive(true);
+      Input.reset();
+    }, WIPE_MS);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startShow);
+
+  /* ============================================================
+     4. 点击推进：拍内跳到下一拍；待机时取消自动跳转并前进
+     ============================================================ */
+  clickLayer.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    if (S.state === 'beats') {
+      if (!Input.tryLock()) return;
+      nextBeat();
+      return;
+    }
+
+    if (S.state === 'standby') {
+      if (!Input.tryLock()) return;
+      clearTimers();          // 取消自动跳转
+      goNext();
+    }
+  });
+
+  /* ============================================================
+     5. 亮暗切换
+     ============================================================ */
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (err) { /* 忽略 */ }
+
+  themeToggle.addEventListener('click', function () {
+    var nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', nextTheme);
+    try { localStorage.setItem(THEME_KEY, nextTheme); } catch (err) { /* 忽略 */ }
+  });
+})();
+</script>
+</body>
+</html>
